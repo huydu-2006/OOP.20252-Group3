@@ -32,3 +32,5 @@ cmake-build-*/
 
 .DS_Store
 Thumbs.db
+*.asta.lock
+*.png.bak
