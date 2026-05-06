@@ -18,7 +18,7 @@ public class Carnivore extends Animal {
         this.energy -= 1.0; 
 
         // Scan the environment
-        Herbivore targetPrey = findNearestTarget(grid);
+        Organism targetPrey = findNearestTarget(grid);
 
         // Action logic
         if(targetPrey != null) {

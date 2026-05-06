@@ -10,13 +10,13 @@ public class Herbivore extends Animal {
     }
 
     @Override
-    public void update(Grid grid) 
+    public void update() 
     {
         if(!isAlive()) return;
         this.age++;
         this.energy -= 0.5; 
 
-        Plant targetFood = findNearestTarget(grid);
+        Organism targetFood = findNearestTarget(grid);
 
         if (targetFood != null) 
         {
@@ -67,7 +67,7 @@ public class Herbivore extends Animal {
         if (this.energy > energyThreshold)
         {
             this.energy -= 30.0; // Cost for reproduction
-            return new Herbivore(this.x + 1, this.y, 30.0); 
+            return new Herbivore(this.x + 1, this.y, this.energy, this.speed, this.viewRange, this.energyThreshold); 
         }
         return null;
     }
