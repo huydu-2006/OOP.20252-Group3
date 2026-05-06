@@ -1,6 +1,6 @@
 package model.organism;
 
-public abstract class Animal extends Organism implements IMovable, IEater {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible {
     
     protected int speed;
     protected int viewRange;
@@ -13,11 +13,13 @@ public abstract class Animal extends Organism implements IMovable, IEater {
         this.viewRange = viewRange;
         this.energyThreshold = energyThreshold;
     }
+    @Override
+    public abstract void update();
 
     protected abstract Organism findNearestTarget(Grid grid);
 
     @Override
-    public void move(Grid grid) 
+    public final void move(Grid grid) 
     {
         // Wandering
         this.x += (int)(Math.random() * 3) - 1; 
@@ -26,7 +28,7 @@ public abstract class Animal extends Organism implements IMovable, IEater {
     }
 
     @Override
-    public void move(Grid grid, Organism target) 
+    public final void move(Grid grid, Organism target) 
     {
         // Seek target
         if(this.x < target.getX()) this.x += Math.min(speed, target.getX() - this.x);
