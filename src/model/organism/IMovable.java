@@ -1,5 +1,6 @@
 package model.organism;
 
-public class IMovable {
+public interface IMovable {
+
     
-}
+} 

@@ -1,5 +1,6 @@
 package model.organism;
 
-public class IEater {
+public interface IEater {
+
     
 }
