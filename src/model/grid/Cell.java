@@ -1,7 +1,6 @@
 package model.grid;
 
 import model.organism.Organism;
-import model.organism.Plant;
 
 import java.util.Collections;
 import java.util.Set;
@@ -28,7 +27,7 @@ public class Cell {
         return this.organismsSet.isEmpty();
     }
 
-    public List<Organism> getOrganism() {
+    public List<Organism> getOrganisms() {
         if (this.organismsSet.isEmpty()) {
             // return immutable List
             return Collections.emptyList();

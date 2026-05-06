@@ -25,7 +25,7 @@ public class Grid {
     }
 
     public Cell getCell(int x, int y) throws IllegalArgumentException{
-        if (isValidPosition(x, y)) {
+        if (!isValidPosition(x, y)) {
             throw new IllegalArgumentException("Invalid position arguments");
         }
 
@@ -33,10 +33,10 @@ public class Grid {
     }
 
     public List<Cell> getNeighbors(int x, int y) throws IllegalArgumentException{
-        if (isValidPosition(x, y)) {
+        if (!isValidPosition(x, y)) {
             throw new IllegalArgumentException("Invalid postion arguments");
         }
-        // Get 9 neighbors. If there are not enough 9 neighbors (corner case),
+        // Get 8 neighbors. If there are not enough 8 neighbors (corner case),
         // this method return all remaining neighbors
 
         int[] dx = {-1, -1, -1, 0, 0, 1, 1, 1};
@@ -53,16 +53,38 @@ public class Grid {
         return List.copyOf(ans);
     }
 
-    public List<Cell> getEmptyNeighbors(int x, int y) {
-        return null;
+    public List<Cell> getEmptyNeighbors(int x, int y) throws IllegalArgumentException{
+        List<Cell> neighbors = getNeighbors(x, y);
+        List<Cell> emptyNeighbors = new ArrayList<>();
+        for (Cell neighbor : neighbors) {
+            if (neighbor.isEmpty()) {
+                emptyNeighbors.add(neighbor);
+            }
+        }
+        return List.copyOf(emptyNeighbors);
     }
 
-    public boolean place(Organism organism, int x, int y) {
-        return false;
+    public boolean addOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
+        if (!isValidPosition(x, y)) {
+            throw new IllegalArgumentException("Invalid position arguments");
+        }
+        Cell cell = getCell(x, y);
+        return cell.addOrganism(organism);
     }
 
-    public boolean remove(int x, int y) {
-        return false;
+    public boolean removeOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
+        if (!isValidPosition(x, y)) {
+            throw new IllegalArgumentException("Invalid position arguments");
+        }
+        Cell cell = getCell(x, y);
+        return cell.removeOrganism(organism);
+    }
+
+    public void clearOrganisms(int x, int y) throws IllegalArgumentException {
+        if (!isValidPosition(x, y)) {
+            throw new IllegalArgumentException("Invalid position arguments");
+        }
+        this.cells[x][y].clearOrganism();
     }
 
     public boolean isEmpty(int x, int y) {
@@ -83,5 +105,4 @@ public class Grid {
         }
         return true;
     }
-
 }
