@@ -4,9 +4,6 @@ public class Herbivore extends Animal {
 
     public Herbivore(int x, int y, double energy, int speed, int viewRange, double energyThreshold) {
         super(x, y, energy, speed, viewRange, energyThreshold);
-        this.speed = speed;
-        this.viewRange = viewRange;
-        this.energyThreshold = energyThreshold;
     }
 
     @Override
