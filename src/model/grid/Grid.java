@@ -61,6 +61,7 @@ public class Grid {
                 emptyNeighbors.add(neighbor);
             }
         }
+        // return unmodifiable list
         return List.copyOf(emptyNeighbors);
     }
 
@@ -72,15 +73,7 @@ public class Grid {
         return cell.addOrganism(organism);
     }
 
-    public boolean removeOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
-        if (!isValidPosition(x, y)) {
-            throw new IllegalArgumentException("Invalid position arguments");
-        }
-        Cell cell = getCell(x, y);
-        return cell.removeOrganism(organism);
-    }
-
-    public void clearOrganisms(int x, int y) throws IllegalArgumentException {
+    public void clearOrganism(int x, int y) throws IllegalArgumentException {
         if (!isValidPosition(x, y)) {
             throw new IllegalArgumentException("Invalid position arguments");
         }
@@ -100,9 +93,6 @@ public class Grid {
     }
 
     private boolean isValidPosition(int x, int y) {
-        if (x < 0 || y < 0 || x >= width || y >= height) {
-            return false;
-        }
-        return true;
+        return x >= 0 && y >= 0 && x < width && y < height;
     }
 }

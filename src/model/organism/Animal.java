@@ -1,5 +1,7 @@
 package model.organism;
 
+import model.grid.Grid;
+
 public abstract class Animal extends Organism implements IMovable, IEater, IReproducible {
     
     protected int speed;
