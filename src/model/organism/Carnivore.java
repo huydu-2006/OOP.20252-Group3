@@ -1,5 +1,7 @@
 package model.organism;
 
+import model.grid.Grid;
+
 public class Carnivore extends Animal {
     public Carnivore(int x, int y, double energy, int speed, int viewRange, double energyThreshold) {
         super(x, y, energy, speed, viewRange, energyThreshold);

@@ -1,5 +1,7 @@
 package model.organism;
 
+import model.grid.Grid;
+
 public class Herbivore extends Animal {
 
     public Herbivore(int x, int y, double energy, int speed, int viewRange, double energyThreshold) {
@@ -29,7 +31,7 @@ public class Herbivore extends Animal {
     }
 
     @Override
-    protected Organism findNearestTarget(Grid grid) 
+    protected Organism findNearestTarget(Grid grid)
     {
         if(grid == null) return null;
         Organism nearestPlant = null;

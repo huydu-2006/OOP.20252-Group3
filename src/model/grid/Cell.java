@@ -2,16 +2,11 @@ package model.grid;
 
 import model.organism.Organism;
 
-import java.util.Collections;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.List;
-
 public class Cell {
 
     private final int x;
     private final int y;
-    private final Set<Organism> organismsSet = new HashSet<>();
+    private Organism organism;
     public Cell(int x, int y) {
         this.x = x;
         this.y = y;
@@ -20,43 +15,38 @@ public class Cell {
     public Cell (int x, int y, Organism organism) {
         this.x = x;
         this.y = y;
-        this.organismsSet.add(organism);
+        this.organism = organism;
     }
 
     public boolean isEmpty() {
-        return this.organismsSet.isEmpty();
+        return this.organism == null;
     }
 
-    public List<Organism> getOrganisms() {
-        if (this.organismsSet.isEmpty()) {
-            // return immutable List
-            return Collections.emptyList();
-        }
-        // this case should return immutable List too
-        return List.copyOf(this.organismsSet);
-
+    public Organism getOrganisms() {
+        return this.organism;
     }
 
     public boolean addOrganism(Organism organism) throws IllegalArgumentException {
         if (organism == null) {
             throw new IllegalArgumentException("Organism is null");
         }
-        if (this.organismsSet.contains(organism)) {
+        if (!this.isEmpty()) {
             return false;
         }
 
-        return this.organismsSet.add(organism);
+        setOrganism(organism);
+        return true;
     }
 
-    public void clearOrganism() {
-        this.organismsSet.clear();
-    }
-
-    public boolean removeOrganism(Organism organism) throws IllegalArgumentException {
+    public void setOrganism(Organism organism) throws IllegalArgumentException {
         if (organism == null) {
             throw new IllegalArgumentException("Organism is null");
         }
-        return this.organismsSet.remove(organism);
+        this.organism = organism;
+    }
+
+    public void clearOrganism() {
+        this.organism = null;
     }
 
     public int getX() {
