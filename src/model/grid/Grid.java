@@ -87,7 +87,7 @@ public class Grid {
         return this.height;
     }
 
-    private boolean isValidPosition(int x, int y) {
+    public boolean isValidPosition(int x, int y) {
         return x >= 0 && y >= 0 && x < width && y < height;
     }
 }
