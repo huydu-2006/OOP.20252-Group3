@@ -1,5 +1,7 @@
 package view.panels.configpanels;
 
+import view.config.SimulationConfig;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -40,6 +42,10 @@ public class ConfigPanel extends JPanel {
                 )
         );
 
+        // =========================
+        // Initialize Panels
+        // =========================
+
         gridSizePanel =
                 new GridSizePanel();
 
@@ -52,10 +58,15 @@ public class ConfigPanel extends JPanel {
         scenarioPanel =
                 new ScenarioSelectionPanel();
 
+        // =========================
+        // Card Layout
+        // =========================
+
         cardLayout =
                 new CardLayout();
 
-        cardPanel = new JPanel(cardLayout);
+        cardPanel =
+                new JPanel(cardLayout);
 
         cardPanel.setOpaque(false);
 
@@ -68,6 +79,10 @@ public class ConfigPanel extends JPanel {
                 scenarioPanel,
                 "SCENARIO"
         );
+
+        // =========================
+        // Sections
+        // =========================
 
         SectionPanel gridSection =
                 new SectionPanel(
@@ -99,6 +114,10 @@ public class ConfigPanel extends JPanel {
                 cardPanel
         );
 
+        // =========================
+        // Add Components
+        // =========================
+
         add(gridSection);
 
         add(Box.createVerticalStrut(20));
@@ -108,6 +127,10 @@ public class ConfigPanel extends JPanel {
         add(Box.createVerticalStrut(20));
 
         add(settingsSection);
+
+        // =========================
+        // Mode Switching
+        // =========================
 
         modeSelectorPanel
                 .getCustomButton()
@@ -127,6 +150,10 @@ public class ConfigPanel extends JPanel {
                         )
                 );
     }
+
+    // =========================
+    // Validation
+    // =========================
 
     public boolean validateInput() {
 
@@ -196,5 +223,44 @@ public class ConfigPanel extends JPanel {
 
             return false;
         }
+    }
+
+    // =========================
+    // Build SimulationConfig
+    // =========================
+
+    public SimulationConfig buildConfig() {
+
+        SimulationConfig config =
+                new SimulationConfig();
+
+        config.setGridSize(
+                gridSizePanel.getGridSize()
+        );
+
+        if (modeSelectorPanel.isCustomMode()) {
+
+            config.setPlantCount(
+                    customConfigPanel.getPlantCount()
+            );
+
+            config.setHerbivoreCount(
+                    customConfigPanel.getHerbivoreCount()
+            );
+
+            config.setCarnivoreCount(
+                    customConfigPanel.getCarnivoreCount()
+            );
+
+            config.setScenarioType("Custom");
+
+        } else {
+
+            config.setScenarioType(
+                    scenarioPanel.getScenarioType()
+            );
+        }
+
+        return config;
     }
 }

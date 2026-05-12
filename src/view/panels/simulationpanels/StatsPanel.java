@@ -1,0 +1,65 @@
+package view.panels.simulationpanels;
+
+import javax.swing.*;
+import java.awt.*;
+
+public class StatsPanel extends JPanel {
+
+    private JLabel plantLabel;
+    private JLabel herbivoreLabel;
+    private JLabel carnivoreLabel;
+    private JLabel tickLabel;
+
+    public StatsPanel() {
+
+        initComponents();
+        initLayout();
+    }
+
+    private void initComponents() {
+
+        plantLabel = new JLabel("Plants: 0");
+        herbivoreLabel = new JLabel("Herbivores: 0");
+        carnivoreLabel = new JLabel("Carnivores: 0");
+        tickLabel = new JLabel("Tick: 0");
+
+        Font font = new Font("Arial", Font.BOLD, 16);
+
+        plantLabel.setFont(font);
+        herbivoreLabel.setFont(font);
+        carnivoreLabel.setFont(font);
+        tickLabel.setFont(font);
+    }
+
+    private void initLayout() {
+
+        setBorder(BorderFactory.createTitledBorder("Statistics"));
+
+        setLayout(new GridLayout(4, 1, 5, 5));
+
+        add(plantLabel);
+        add(herbivoreLabel);
+        add(carnivoreLabel);
+        add(tickLabel);
+    }
+
+    public void updateStats(
+            int plants,
+            int herbivores,
+            int carnivores,
+            int tick
+    ) {
+
+        plantLabel.setText("Plants: " + plants);
+
+        herbivoreLabel.setText(
+                "Herbivores: " + herbivores
+        );
+
+        carnivoreLabel.setText(
+                "Carnivores: " + carnivores
+        );
+
+        tickLabel.setText("Tick: " + tick);
+    }
+}

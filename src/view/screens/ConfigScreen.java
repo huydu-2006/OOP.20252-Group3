@@ -1,10 +1,7 @@
-// ================================
-// ConfigScreen.java
-// ================================
-
 package view.screens;
 
 import view.MainApp;
+import view.config.SimulationConfig;
 import view.panels.configpanels.ConfigPanel;
 
 import javax.swing.*;
@@ -13,45 +10,64 @@ import java.awt.*;
 public class ConfigScreen extends JPanel {
 
     private MainApp parent;
+
     private ConfigPanel configPanel;
+
+    private JButton startBtn;
+
+    private JButton backBtn;
 
     public ConfigScreen(MainApp parent) {
 
         this.parent = parent;
 
+        initComponents();
+
+        initLayout();
+
+        initActions();
+    }
+
+    private void initComponents() {
+
+        configPanel =
+                new ConfigPanel();
+
+        startBtn =
+                new JButton("Start Simulation");
+
+        backBtn =
+                new JButton("Back");
+
+        Font buttonFont =
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        16
+                );
+
+        startBtn.setFont(buttonFont);
+
+        backBtn.setFont(buttonFont);
+    }
+
+    private void initLayout() {
+
         setLayout(new BorderLayout());
 
-        setBackground(new Color(24, 28, 34));
+        JPanel bottomPanel =
+                new JPanel();
 
-        JLabel title = new JLabel("SIMULATION CONFIGURATION");
+        bottomPanel.add(startBtn);
 
-        title.setHorizontalAlignment(SwingConstants.CENTER);
-
-        title.setFont(new Font("Arial", Font.BOLD, 30));
-
-        title.setForeground(Color.WHITE);
-
-        title.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
-
-        configPanel = new ConfigPanel();
-
-        JPanel buttonPanel = new JPanel();
-
-        buttonPanel.setBackground(new Color(24, 28, 34));
-
-        JButton startBtn = new JButton("Start Simulation");
-
-        JButton backBtn = new JButton("Back");
-
-        buttonPanel.add(startBtn);
-
-        buttonPanel.add(backBtn);
-
-        add(title, BorderLayout.NORTH);
+        bottomPanel.add(backBtn);
 
         add(configPanel, BorderLayout.CENTER);
 
-        add(buttonPanel, BorderLayout.SOUTH);
+        add(bottomPanel, BorderLayout.SOUTH);
+    }
+
+    private void initActions() {
 
         startBtn.addActionListener(e -> {
 
@@ -59,14 +75,21 @@ public class ConfigScreen extends JPanel {
                 return;
             }
 
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Configuration Valid!"
+            SimulationConfig config =
+                    configPanel.buildConfig();
+
+            parent.switchScreen(
+                    new SimulationScreen(
+                            parent,
+                            config
+                    )
             );
         });
 
         backBtn.addActionListener(e ->
-                parent.switchScreen(new MainMenuScreen(parent))
+                parent.switchScreen(
+                        new MainMenuScreen(parent)
+                )
         );
     }
 }
