@@ -1,7 +1,7 @@
 package model.organism;
 
-import model.grid.Grid;
+import model.grid.IGridReadable;
 
 public interface IEater {
-    void eat(Grid grid, Organism target);
+    void eat(IGridReadable grid, Organism target);
 }

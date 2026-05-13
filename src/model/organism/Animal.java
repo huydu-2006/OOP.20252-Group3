@@ -1,9 +1,10 @@
 package model.organism;
 
-import model.grid.Grid;
+import model.grid.IGridReadable;
 
-public abstract class Animal extends Organism implements IMovable, IEater, IReproducible {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, IContainIGridReadable {
 
+    protected IGridReadable grid;
     protected int speed;
     protected int viewRange;
     protected double reproductionEnergyThreshold;
@@ -18,14 +19,18 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         this.energyDecayRate = config.getEnergyDecayRate();
         this.reproductionEnergyThreshold = config.getReproductionEnergyThreshold();
     }
+    @Override
+    public void setGrid(IGridReadable grid) {
+        this.grid = grid;
+    }
 
     @Override
     public abstract void update();
 
-    protected abstract Organism findNearestTarget(Grid grid);
+    protected abstract Organism findNearestTarget(IGridReadable grid);
 
     @Override
-    public final void move(Grid grid)
+    public final void move(IGridReadable grid)
     {
         // Wandering
         this.x += (int)(Math.random() * 3) - 1;
@@ -34,7 +39,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public final void move(Grid grid, Organism target)
+    public final void move(IGridReadable grid, Organism target)
     {
         // Seek target
         if(this.x < target.getX()) this.x += Math.min(speed, target.getX() - this.x);
@@ -47,7 +52,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public void eat(Grid grid, Organism target)
+    public void eat(IGridReadable grid, Organism target)
     {
         double energyGained = target.getEnergy() * this.energyEfficiency;
         this.setEnergy(this.getEnergy() + energyGained);

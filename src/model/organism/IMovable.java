@@ -1,8 +1,8 @@
 package model.organism;
 
-import model.grid.Grid;
+import model.grid.IGridReadable;
 
 public interface IMovable {
-    void move(Grid grid);
-    void move(Grid grid, Organism target);
+    void move(IGridReadable grid);
+    void move(IGridReadable grid, Organism target);
 }

@@ -1,6 +1,6 @@
 package model.organism;
 
-import model.grid.Grid;
+import model.grid.IGridReadable;
 
 public class Carnivore extends Animal {
 
@@ -22,21 +22,21 @@ public class Carnivore extends Animal {
         this.age++;
         this.energy -= this.energyDecayRate * this.maxEnergy;
 
-        Organism targetPrey = findNearestTarget(grid);
+        Organism targetPrey = findNearestTarget(this.grid);
 
         if(targetPrey != null) {
             if(this.x == targetPrey.getX() && this.y == targetPrey.getY()) {
-                eat(grid, targetPrey);
+                eat(this.grid, targetPrey);
             } else {
-                move(grid, targetPrey);
+                move(this.grid, targetPrey);
             }
         } else {
-            move(grid);
+            move(this.grid);
         }
     }
 
     @Override
-    protected Organism findNearestTarget(Grid grid) {
+    protected Organism findNearestTarget(IGridReadable grid) {
         if(grid == null) return null;
 
         Organism nearestPrey = null;
@@ -58,7 +58,7 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public void eat(Grid grid, Organism target) {
+    public void eat(IGridReadable grid, Organism target) {
         if(target instanceof Herbivore) {
             super.eat(grid, target);
         }
