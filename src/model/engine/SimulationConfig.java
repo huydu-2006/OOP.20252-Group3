@@ -1,27 +1,27 @@
 package model.engine;
 
-public class SimulationConfig {
+import model.organism.IOrganismConfig;
+public class SimulationConfig implements IOrganismConfig{
     private int gridWidth;
     private int gridHeight;
-
-    private double plantBirthRate;
-    private double herbivoreBirthRate;
-    private double carnivoreBirthRate;
-
-    private double herbivoreDeathRate;
-    private double carnivoreDeathRate;
-
-    private double energyEfficiency;
-
-    private double energyDecayRate;
-
-    private double reproductionEnergyThreshold;
-
-    private int movementSpeed;
-
     private int initialPlants;
     private int initialHerbivores;
     private int initialCarnivores;
+    private int maxPlants;
+
+    private double energyEfficiency;
+    private double energyDecayRate;
+
+    private double plantPhotosynthesisRate;
+
+    private double herbivoreBirthRate;
+    private double carnivoreBirthRate;
+    private double herbivoreDeathRate;
+    private double carnivoreDeathRate;
+    private double reproductionEnergyThreshold;
+    private int movementSpeed;
+    private int carnivoreViewRange;
+    private int herbivoreViewRange;
 
     private ScenarioType scenario;
 
@@ -40,6 +40,10 @@ public class SimulationConfig {
         energyEfficiency            = 0.10;  // 10% Rule — spec-mandated
         energyDecayRate             = 0.05;  // 5% max-energy lost per tick
         reproductionEnergyThreshold = 0.70;  // 70% max-energy needed to breed
+        plantPhotosynthesisRate     = 1.0;
+        plantGrowthInterval         = 10;
+        carnivoreViewRange          = 5;
+        herbivoreViewRange          = 3;
 
         switch (scenario) {
             case BALANCED:
@@ -94,38 +98,42 @@ public class SimulationConfig {
         return gridHeight;
     }
 
-    public double getPlantBirthRate() {
-        return plantBirthRate;
-    }
-
+    @Override
     public double getHerbivoreBirthRate() {
         return herbivoreBirthRate;
     }
 
+    @Override
     public double getCarnivoreBirthRate() {
         return carnivoreBirthRate;
     }
 
+    @Override
     public double getHerbivoreDeathRate() {
         return herbivoreDeathRate;
     }
 
+    @Override
     public double getCarnivoreDeathRate() {
         return carnivoreDeathRate;
     }
 
+    @Override
     public double getEnergyEfficiency() {
         return energyEfficiency;
     }
 
+    @Override
     public double getEnergyDecayRate() {
         return energyDecayRate;
     }
 
+    @Override
     public double getReproductionEnergyThreshold() {
         return reproductionEnergyThreshold;
     }
 
+    @Override
     public int getMovementSpeed() {
         return movementSpeed;
     }
@@ -144,6 +152,25 @@ public class SimulationConfig {
 
     public ScenarioType getScenario() {
         return scenario;
+    }
+    
+    @Override
+    public double getPlantPhotosynthesisRate() {
+        return plantPhotosynthesisRate;
+    }
+
+    @Override
+    public int getCarnivoreViewRange() {
+        return carnivoreViewRange;
+    }
+
+    @Override
+    public int getHerbivoreViewRange() {
+        return herbivoreViewRange;
+    }
+
+    public int getMaxPlants() {
+        return maxPlants;
     }
 
     // Runtime-adjustable setters (called by RuntimeSettingsPanel sliders)
@@ -183,4 +210,5 @@ public class SimulationConfig {
         this.energyEfficiency = eff;
         return true;
     }
+
 }
