@@ -3,9 +3,12 @@ package model.tracker;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import model.organism.Carnivore;
+import model.organism.Herbivore;
 import model.organism.Organism;
+import model.organism.Plant;
  
-public class PopulationTracker {
+public class PopulationTracker implements Tracker {
     private final List<Integer> plantHistory;
     private final List<Integer> herbivoreHistory;
     private final List<Integer> carnivoreHistory;
@@ -21,17 +24,16 @@ public class PopulationTracker {
         this.currentTick = 0;
     }
  
-    public void record(List <Organism> organisms) {
+    @Override
+    public void update(List<Organism> organisms) {
         int countPlant = 0;
         int countHerbivore = 0;
         int countCarnivore = 0;
         for (Organism o : organisms) {
             if (!o.isAlive()) continue;
-            switch (o.getClass().getSimpleName()) {
-                case "Plant" -> countPlant++;
-                case "Herbivore" -> countHerbivore++;
-                case "Carnivore" -> countCarnivore++;
-            }
+            if (o instanceof Plant) countPlant++;
+            else if (o instanceof Herbivore) countHerbivore++;
+            else if (o instanceof Carnivore) countCarnivore++;
         }
         addWithLimit(plantHistory, countPlant);
         addWithLimit(herbivoreHistory, countHerbivore);
@@ -61,6 +63,7 @@ public class PopulationTracker {
         return currentTick;
     }
  
+    @Override
     public void reset() {
         plantHistory.clear();
         herbivoreHistory.clear();

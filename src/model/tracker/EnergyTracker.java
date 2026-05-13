@@ -3,9 +3,12 @@ package model.tracker;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import model.organism.Carnivore;
+import model.organism.Herbivore;
 import model.organism.Organism;
+import model.organism.Plant;
 
-public class EnergyTracker {
+public class EnergyTracker implements Tracker {
     public static final int LEVEL_PLANT = 0;
     public static final int LEVEL_HERBIVORE = 1;
     public static final int LEVEL_CARNIVORE = 2;
@@ -26,15 +29,14 @@ public class EnergyTracker {
         this.totalCarnivoreEnergy = 0.0;
     }
 
+    @Override
     public void update(List<Organism> organisms) {
         double sumPlant = 0, sumHerb = 0, sumCarn = 0;
         for (Organism o : organisms) {
             if (!o.isAlive()) continue;
-            switch (o.getClass().getSimpleName()) {
-                case "Plant" -> sumPlant += o.getEnergy();
-                case "Herbivore" -> sumHerb += o.getEnergy();
-                case "Carnivore" -> sumCarn += o.getEnergy();
-            }
+            if (o instanceof Plant) sumPlant += o.getEnergy();
+            else if (o instanceof Herbivore) sumHerb += o.getEnergy();
+            else if (o instanceof Carnivore) sumCarn += o.getEnergy();
         }
         this.totalPlantEnergy = sumPlant;
         this.totalHerbivoreEnergy = sumHerb;
@@ -76,7 +78,8 @@ public class EnergyTracker {
         if (v <= 0 || v > 1) throw new IllegalArgumentException("must be in (0,1]");
         this.transferEfficiency = v;
     }
-
+    
+    @Override
     public void reset() {
         totalPlantEnergy = totalHerbivoreEnergy = totalCarnivoreEnergy = 0.0;
         energyFlowLog.clear();
