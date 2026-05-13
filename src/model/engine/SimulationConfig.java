@@ -1,17 +1,28 @@
 package model.engine;
 
 public class SimulationConfig {
-
     private int gridWidth;
     private int gridHeight;
+
     private double plantBirthRate;
     private double herbivoreBirthRate;
-    private double canivoreBirthRate;
+    private double carnivoreBirthRate;
+
+    private double herbivoreDeathRate;
+    private double carnivoreDeathRate;
+
     private double energyEfficiency;
+
+    private double energyDecayRate;
+
+    private double reproductionEnergyThreshold;
+
     private int movementSpeed;
+
     private int initialPlants;
     private int initialHerbivores;
-    private int initialCanivores;
+    private int initialCarnivores;
+
     private ScenarioType scenario;
 
     public SimulationConfig(ScenarioType scenario) {
@@ -19,47 +30,62 @@ public class SimulationConfig {
         applyScenarioDefaults(scenario);
     }
 
+    // Scenario presets
     private void applyScenarioDefaults(ScenarioType scenario) {
+        // Common grid size for all scenarios
+        gridWidth  = 20;
+        gridHeight = 20;
+
+        // Constants from spec (same across scenarios)
+        energyEfficiency            = 0.10;  // 10% Rule — spec-mandated
+        energyDecayRate             = 0.05;  // 5% max-energy lost per tick
+        reproductionEnergyThreshold = 0.70;  // 70% max-energy needed to breed
+
         switch (scenario) {
             case BALANCED:
-                gridWidth = 20;
-                gridHeight = 20;
-                plantBirthRate = 0.3;
-                herbivoreBirthRate = 0.2;
-                canivoreBirthRate = 0.1;
-                energyEfficiency = 0.10;
-                movementSpeed = 1;
-                initialPlants = 50;
-                initialHerbivores = 20;
-                initialCanivores = 5;
+                // Stable predator-prey cycle — populations fluctuate but
+                // neither species goes extinct.
+                plantBirthRate      = 0.30;
+                herbivoreBirthRate  = 0.20;
+                carnivoreBirthRate  = 0.10;
+                herbivoreDeathRate  = 0.05;
+                carnivoreDeathRate  = 0.03;
+                movementSpeed       = 1;
+                initialPlants       = 50;
+                initialHerbivores   = 20;
+                initialCarnivores   = 5;
                 break;
+
             case OVERPOPULATION:
-                gridWidth = 20;
-                gridHeight = 20;
-                plantBirthRate = 0.5;
-                herbivoreBirthRate = 0.4;
-                canivoreBirthRate = 0.2;
-                energyEfficiency = 0.10;
-                movementSpeed = 1;
-                initialPlants = 100;
-                initialHerbivores = 50;
-                initialCanivores = 10;
+                // High birth rates → one species grows excessively →
+                // resource depletion demo.
+                plantBirthRate      = 0.50;
+                herbivoreBirthRate  = 0.40;
+                carnivoreBirthRate  = 0.20;
+                herbivoreDeathRate  = 0.02;
+                carnivoreDeathRate  = 0.01;
+                movementSpeed       = 1;
+                initialPlants       = 100;
+                initialHerbivores   = 50;
+                initialCarnivores   = 10;
                 break;
+
             case EXTINCTION:
-                gridWidth = 20;
-                gridHeight = 20;
-                plantBirthRate = 0.1;
-                herbivoreBirthRate = 0.05;
-                canivoreBirthRate = 0.02;
-                energyEfficiency = 0.10;
-                movementSpeed = 1;
-                initialPlants = 20;
-                initialHerbivores = 10;
-                initialCanivores = 3;
+                // Very low birth + high death rates → one species
+                // disappears, cascading collapse demo.
+                plantBirthRate      = 0.10;
+                herbivoreBirthRate  = 0.05;
+                carnivoreBirthRate  = 0.02;
+                herbivoreDeathRate  = 0.20;
+                carnivoreDeathRate  = 0.15;
+                movementSpeed       = 1;
+                initialPlants       = 20;
+                initialHerbivores   = 10;
+                initialCarnivores   = 3;
                 break;
         }
     }
-
+    // Getters
     public int getGridWidth() {
         return gridWidth;
     }
@@ -76,12 +102,28 @@ public class SimulationConfig {
         return herbivoreBirthRate;
     }
 
-    public double getCanivoreBirthRate() {
-        return canivoreBirthRate;
+    public double getCarnivoreBirthRate() {
+        return carnivoreBirthRate;
+    }
+
+    public double getHerbivoreDeathRate() {
+        return herbivoreDeathRate;
+    }
+
+    public double getCarnivoreDeathRate() {
+        return carnivoreDeathRate;
     }
 
     public double getEnergyEfficiency() {
         return energyEfficiency;
+    }
+
+    public double getEnergyDecayRate() {
+        return energyDecayRate;
+    }
+
+    public double getReproductionEnergyThreshold() {
+        return reproductionEnergyThreshold;
     }
 
     public int getMovementSpeed() {
@@ -96,19 +138,49 @@ public class SimulationConfig {
         return initialHerbivores;
     }
 
-    public int getInitialCanivores() {
-        return initialCanivores;
+    public int getInitialCarnivores() {
+        return initialCarnivores;
     }
 
     public ScenarioType getScenario() {
         return scenario;
     }
 
+    // Runtime-adjustable setters (called by RuntimeSettingsPanel sliders)
+    // Each validates its range and returns false so the UI can react.
     public boolean setMovementSpeed(int speed) {
-        if (speed < 0) {
-            return false;
-        }
+        if (speed < 1 || speed > 5) return false;
         this.movementSpeed = speed;
+        return true;
+    }
+
+    public boolean setHerbivoreBirthRate(double rate) {
+        if (rate < 0.01 || rate > 1.0) return false;
+        this.herbivoreBirthRate = rate;
+        return true;
+    }
+
+    public boolean setCarnivoreBirthRate(double rate) {
+        if (rate < 0.01 || rate > 1.0) return false;
+        this.carnivoreBirthRate = rate;
+        return true;
+    }
+
+    public boolean setHerbivoreDeathRate(double rate) {
+        if (rate < 0.0 || rate > 1.0) return false;
+        this.herbivoreDeathRate = rate;
+        return true;
+    }
+
+    public boolean setCarnivoreDeathRate(double rate) {
+        if (rate < 0.0 || rate > 1.0) return false;
+        this.carnivoreDeathRate = rate;
+        return true;
+    }
+
+    public boolean setEnergyEfficiency(double eff) {
+        if (eff < 0.05 || eff > 0.30) return false;
+        this.energyEfficiency = eff;
         return true;
     }
 }

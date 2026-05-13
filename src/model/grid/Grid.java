@@ -17,6 +17,11 @@ public class Grid {
         this.width = width;
         this.height = height;
         this.cells = new Cell[width][height];
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                cells[x][y] = new Cell(x, y);
+            }
+        }
     }
 
     public Cell getCell(int x, int y) throws IllegalArgumentException{
@@ -73,6 +78,14 @@ public class Grid {
             throw new IllegalArgumentException("Invalid position arguments");
         }
         this.cells[x][y].clearOrganism();
+    }
+
+    public void clearOrganisms() {
+        for (int x = 0; x < width; x++) {
+            for (int y = 0; y < height; y++) {
+                this.cells[x][y].clearOrganism();
+            }
+        }
     }
 
     public boolean isEmpty(int x, int y) {

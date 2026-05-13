@@ -6,9 +6,9 @@ import model.organism.Plant;
 import model.organism.Herbivore;
 import model.organism.Carnivore;
 import model.organism.IReproducible;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+
+import java.util.*;
+
 import model.tracker.*;
 
 public class SimulationEngine {
@@ -31,19 +31,14 @@ public class SimulationEngine {
         this.energyTracker = new EnergyTracker();
         this.populationTracker = new PopulationTracker();
         this.random = new Random();
-        clearInitialGridPlants();
+        grid.clearOrganisms();
         spawnInitialOrganisms();
     }
 
-    private void clearInitialGridPlants() {
-        for (int x = 0; x < config.getGridWidth(); x++) {
-            for (int y = 0; y < config.getGridHeight(); y++) {
-                grid.clearOrganism(x, y);
-            }
-        }
-    }
-
     public boolean step() {
+        // shuffle for better simulation
+        Collections.shuffle(organisms);
+
         List<Organism> newOffspring = new ArrayList<>();
 
         for (Organism org : organisms) {
@@ -72,11 +67,6 @@ public class SimulationEngine {
             }
         }
 
-        for (Organism offspring : newOffspring) {
-            organisms.add(offspring);
-            grid.addOrganism(offspring.getX(), offspring.getY(), offspring);
-        }
-
         List<Organism> dead = new ArrayList<>();
         for (Organism org : organisms) {
             if (!org.isAlive()) {
@@ -88,6 +78,11 @@ public class SimulationEngine {
                 grid.clearOrganism(org.getX(), org.getY());
             }
             organisms.remove(org);
+        }
+
+        for (Organism offspring : newOffspring) {
+            organisms.add(offspring);
+            grid.addOrganism(offspring.getX(), offspring.getY(), offspring);
         }
 
         tick++;
@@ -154,7 +149,7 @@ public class SimulationEngine {
             grid.addOrganism(x, y, herbivore);
         }
 
-        for (int i = 0; i < config.getInitialCanivores(); i++) {
+        for (int i = 0; i < config.getInitialCarnivores(); i++) {
             int x, y;
             do {
                 x = random.nextInt(width);
