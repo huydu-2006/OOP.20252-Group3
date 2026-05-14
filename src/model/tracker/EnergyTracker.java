@@ -21,7 +21,7 @@ public class EnergyTracker implements Tracker {
 
     public EnergyTracker(double transferEfficiency) {
         if (transferEfficiency <= 0 || transferEfficiency > 1)
-            throw new IllegalArgumentException("transferEfficiency must be in (0,1]");
+            throw new IllegalArgumentException("transferEfficiency must be in (0,1)");
         this.transferEfficiency = transferEfficiency;
         this.energyFlowLog = new ArrayList<>();
         this.totalPlantEnergy = 0.0;
@@ -75,7 +75,7 @@ public class EnergyTracker implements Tracker {
     }
 
     public void setTransferEfficiency(double v) {
-        if (v <= 0 || v > 1) throw new IllegalArgumentException("must be in (0,1]");
+        if (v <= 0 || v > 1) throw new IllegalArgumentException("must be in (0,1)");
         this.transferEfficiency = v;
     }
     

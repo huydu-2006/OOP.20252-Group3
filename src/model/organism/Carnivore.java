@@ -1,39 +1,42 @@
 package model.organism;
 
-import model.grid.Grid;
+import model.grid.IGridReadable;
 
 public class Carnivore extends Animal {
-    public Carnivore(int x, int y, double energy, int speed, int viewRange, double energyThreshold) {
-        super(x, y, energy, speed, viewRange, energyThreshold);
+
+    private double birthRate;
+    private double deathRate;
+
+    public Carnivore(int x, int y, double energy, IOrganismConfig config) {
+        super(x, y, energy, config);
+        this.viewRange = config.getCarnivoreViewRange();
+        this.birthRate = config.getCarnivoreBirthRate();
+        this.deathRate = config.getCarnivoreDeathRate();
+        this.maxEnergy = config.getCarnivoreMaxEnergy();
     }
 
     @Override
     public void update() {
-        // Check if dead
         if(!isAlive()) return;
-        
-        // Base metabolism and aging
+
         this.age++;
-        this.energy -= 1.0; 
+        this.energy -= this.energyDecayRate * this.maxEnergy;
 
-        // Scan the environment
-        Organism targetPrey = findNearestTarget(grid);
+        Organism targetPrey = findNearestTarget(this.grid);
 
-        // Action logic
         if(targetPrey != null) {
-            // Distance check
             if(this.x == targetPrey.getX() && this.y == targetPrey.getY()) {
-                eat(grid, targetPrey);
+                eat(this.grid, targetPrey);
             } else {
-                move(grid, targetPrey); // Hunt the prey
+                move(this.grid, targetPrey);
             }
         } else {
-            move(grid); // Continue to wander
+            move(this.grid);
         }
     }
 
     @Override
-    protected Organism findNearestTarget(Grid grid) {
+    protected Organism findNearestTarget(IGridReadable grid) {
         if(grid == null) return null;
 
         Organism nearestPrey = null;
@@ -41,16 +44,13 @@ public class Carnivore extends Animal {
 
         for(Organism org : grid.getOrganisms()) {
             if(org instanceof Herbivore && org.isAlive()) {
-                
-                // Distance
                 double dx = this.x - org.getX();
                 double dy = this.y - org.getY();
                 double distance = Math.sqrt((dx * dx) + (dy * dy));
 
-                // If the carnival found prey within viewrange and closer to the previous prey -> update
                 if(distance <= this.viewRange && distance < minDistance) {
                     minDistance = distance;
-                    nearestPrey = (Herbivore) org; // Cast to Herbivore
+                    nearestPrey = (Herbivore) org;
                 }
             }
         }
@@ -58,7 +58,7 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public void eat(Grid grid, Organism target) {
+    public void eat(IGridReadable grid, Organism target) {
         if(target instanceof Herbivore) {
             super.eat(grid, target);
         }
@@ -66,10 +66,11 @@ public class Carnivore extends Animal {
 
     @Override
     public Organism reproduce() {
-        if(this.energy > energyThreshold) {
-            this.energy -= 30.0; // Cost for reproduction
-            
-            return new Carnivore(this.x + 1, this.y, this.energy, this.speed, this.viewRange, this.energyThreshold);
+        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
+                && Math.random() < this.birthRate)
+        {
+            this.energy -= this.maxEnergy * 0.3;
+            return new Carnivore(this.x + 1, this.y, config.getCarnivoreInitialEnergy(), this.config);
         }
         return null;
     }

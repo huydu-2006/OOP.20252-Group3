@@ -8,14 +8,17 @@ public abstract class Organism {
     protected int y;
     protected double energy;
     protected int age;
+    protected double maxEnergy; // this field will be set in the constructor of the subclasses
+    protected IOrganismConfig config;
 
-    public Organism(int x, int y, double energy){
+    public Organism(int x, int y, double energy, IOrganismConfig config){
         counter++;
-        this.id = this.getClass().getSimpleName() + "_" +counter;
+        this.id = this.getClass().getSimpleName() + "_" + counter;
         this.x=x;
         this.y=y;
         this.energy=energy;
         this.age=0;
+        this.config=config;
     }
     
     public abstract void update();
@@ -29,7 +32,7 @@ public abstract class Organism {
     }
 
     public void setEnergy(double energy){
-        this.energy=energy;
+        this.energy = energy;
     }
 
     public boolean isAlive(){
