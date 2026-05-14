@@ -1,48 +1,46 @@
 package model.engine;
 
+import java.util.*;
 import model.grid.Grid;
+import model.organism.Carnivore;
+import model.organism.Herbivore;
+import model.organism.IContainIGridReadable;
+import model.organism.IReproducible;
 import model.organism.Organism;
 import model.organism.Plant;
-import model.organism.Herbivore;
-import model.organism.Carnivore;
-import model.organism.IReproducible;
-import model.organism.IContainIGridReadable;
-
-import java.util.*;
-
 import model.tracker.*;
 
 public class SimulationEngine {
 
     private Grid grid;
-    private List<Organism> organisms;
     private int tick;
     private boolean running;
     private SimulationConfig config;
-    private EnergyTracker energyTracker;
-    private PopulationTracker populationTracker;
+    private Tracker energyTracker;
+    private Tracker populationTracker;
     private Random random;
+    private int ticksSinceLastPlantSpawn;
 
     public SimulationEngine(SimulationConfig config) {
         this.config = config;
         this.grid = new Grid(config.getGridWidth(), config.getGridHeight());
-        this.organisms = new ArrayList<>();
         this.tick = 0;
         this.running = false;
-        this.energyTracker = new EnergyTracker();
-        this.populationTracker = new PopulationTracker();
+        this.energyTracker = new EnergyTracker(config.getEnergyEfficiency()); // Example transfer efficiency
+        this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
         this.random = new Random();
+        this.ticksSinceLastPlantSpawn = 0;
         grid.clearOrganisms();
         spawnInitialOrganisms();
     }
 
     public boolean step() {
-        // shuffle for better simulation
-        Collections.shuffle(organisms);
+        List<Organism> snapshot = new ArrayList<>(grid.getOrganisms());
+        Collections.shuffle(snapshot);
 
         List<Organism> newOffspring = new ArrayList<>();
 
-        for (Organism org : organisms) {
+        for (Organism org : snapshot) {
             if (!org.isAlive()) {
                 continue;
             }
@@ -71,25 +69,21 @@ public class SimulationEngine {
             }
         }
 
-        List<Organism> dead = new ArrayList<>();
-        for (Organism org : organisms) {
-            if (!org.isAlive()) {
-                dead.add(org);
-            }
-        }
-        for (Organism org : dead) {
-            if (grid.isValidPosition(org.getX(), org.getY())) {
+        for (Organism org : grid.getOrganisms()) {
+            if (!org.isAlive() && grid.isValidPosition(org.getX(), org.getY())) {
                 grid.clearOrganism(org.getX(), org.getY());
             }
-            organisms.remove(org);
         }
 
         for (Organism offspring : newOffspring) {
-            organisms.add(offspring);
             grid.addOrganism(offspring.getX(), offspring.getY(), offspring);
         }
 
         tick++;
+        ticksSinceLastPlantSpawn++;
+        populationTracker.update(grid.getOrganisms());
+        energyTracker.update(grid.getOrganisms());
+        spawnPlants();
         return true;
     }
 
@@ -115,10 +109,10 @@ public class SimulationEngine {
                 grid.clearOrganism(x, y);
             }
         }
-        organisms.clear();
         populationTracker.reset();
-        energyTracker.rest();
+        energyTracker.reset();
         tick = 0;
+        ticksSinceLastPlantSpawn = 0;
         running = false;
         spawnInitialOrganisms();
         return true;
@@ -127,43 +121,86 @@ public class SimulationEngine {
     public void spawnInitialOrganisms() {
         int width = config.getGridWidth();
         int height = config.getGridHeight();
-        int speed = config.getMovementSpeed();
 
         for (int i = 0; i < config.getInitialPlants(); i++) {
             int x, y;
+            int attempts = 0;
             do {
                 x = random.nextInt(width);
                 y = random.nextInt(height);
-            } while(!grid.isEmpty(x, y));
+                attempts++;
+            } while(!grid.isEmpty(x, y) && attempts < 100);
 
-            Plant plant = new Plant(x, y, 5.0, 1.0, 5);
-            organisms.add(plant);
-            grid.addOrganism(x, y, plant);
+            if (grid.isEmpty(x, y)) {
+                Plant plant = new Plant(x, y, config.getPlantInitialEnergy(), this.config);
+                grid.addOrganism(x, y, plant);
+            }
         }
 
         for (int i = 0; i < config.getInitialHerbivores(); i++) {
             int x, y;
+            int attempts = 0;
             do {
                 x = random.nextInt(width);
                 y = random.nextInt(height);
-            } while(!grid.isEmpty(x, y));
+                attempts++;
+            } while(!grid.isEmpty(x, y) && attempts < 100);
 
-            Herbivore herbivore = new Herbivore(x, y, 15.0, speed, 3, 20.0);
-            organisms.add(herbivore);
-            grid.addOrganism(x, y, herbivore);
+            if (grid.isEmpty(x, y)) {
+                Herbivore herbivore = new Herbivore(x, y, config.getHerbivoreInitialEnergy(), this.config);
+                grid.addOrganism(x, y, herbivore);
+            }
         }
 
         for (int i = 0; i < config.getInitialCarnivores(); i++) {
             int x, y;
+            int attempts = 0;
             do {
                 x = random.nextInt(width);
                 y = random.nextInt(height);
-            } while(!grid.isEmpty(x, y));
+                attempts++;
+            } while(!grid.isEmpty(x, y) && attempts < 100);
 
-            Carnivore carnivore = new Carnivore(x, y, 20.0, speed, 5, 30.0);
-            organisms.add(carnivore);
-            grid.addOrganism(x, y, carnivore);
+            if (grid.isEmpty(x, y)) {
+                Carnivore carnivore = new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config);
+                grid.addOrganism(x, y, carnivore);
+            }
         }
+    }
+
+    private void spawnPlants() {
+        int currentPlantCount = 0;
+        for (Organism org : grid.getOrganisms()) {
+            if (org instanceof Plant && org.isAlive()) {
+                currentPlantCount++;
+            }
+        }
+
+        int maxPlants = config.getMaxPlants();
+        if (currentPlantCount >= maxPlants) return;
+
+        if (ticksSinceLastPlantSpawn < config.getPlantSpawnInterval()) return;
+
+        int width = config.getGridWidth();
+        int height = config.getGridHeight();
+        int toSpawn = Math.min(config.getPlantsPerSpawn(), maxPlants - currentPlantCount);
+
+        for (int i = 0; i < toSpawn; i++) {
+            int x, y;
+            int attempts = 0;
+            do {
+                x = random.nextInt(width);
+                y = random.nextInt(height);
+                attempts++;
+            } while (!grid.isEmpty(x, y) && attempts < 100);
+
+            if (grid.isEmpty(x, y)) {
+                Plant plant = new Plant(x, y, config.getPlantInitialEnergy(), this.config);
+                grid.addOrganism(x, y, plant);
+            }
+        }
+
+        ticksSinceLastPlantSpawn = 0;
     }
 
     public Grid getGrid() {

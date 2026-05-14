@@ -74,7 +74,7 @@ public class Herbivore extends Animal {
                 && Math.random() < this.birthRate)
         {
             this.energy -= this.maxEnergy * 0.3;
-            return new Herbivore(this.x + 1, this.y, this.energy, this.config);
+            return new Herbivore(this.x + 1, this.y, config.getHerbivoreInitialEnergy(), this.config);
         }
         return null;
     }

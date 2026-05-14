@@ -7,21 +7,33 @@ public class SimulationConfig implements IOrganismConfig{
     private int initialPlants;
     private int initialHerbivores;
     private int initialCarnivores;
-    private int maxPlants;
+    private int maxHistorySize = 1000;
 
     private double energyEfficiency;
     private double energyDecayRate;
 
     private double plantPhotosynthesisRate;
+    private double plantInitialEnergy;
+    private double plantMaxEnergy;
+
+    private double carnivoreBirthRate;
+    private double carnivoreDeathRate;
+    private double carnivoreMaxEnergy;
+    private int carnivoreViewRange;
+    private double carnivoreInitialEnergy;
 
     private double herbivoreBirthRate;
-    private double carnivoreBirthRate;
     private double herbivoreDeathRate;
-    private double carnivoreDeathRate;
+    private double herbivoreMaxEnergy;
+    private int herbivoreViewRange;
+    private double herbivoreInitialEnergy;
+
     private double reproductionEnergyThreshold;
     private int movementSpeed;
-    private int carnivoreViewRange;
-    private int herbivoreViewRange;
+    
+    private double plantCapacityRatio = 0.40;
+    private int plantSpawnInterval = 5;
+    private int plantsPerSpawn = 3;
 
     private ScenarioType scenario;
 
@@ -41,15 +53,19 @@ public class SimulationConfig implements IOrganismConfig{
         energyDecayRate             = 0.05;  // 5% max-energy lost per tick
         reproductionEnergyThreshold = 0.70;  // 70% max-energy needed to breed
         plantPhotosynthesisRate     = 1.0;
-        plantGrowthInterval         = 10;
+        plantMaxEnergy              = 50.0;
+        herbivoreMaxEnergy          = 100.0;
+        carnivoreMaxEnergy          = 150.0;
         carnivoreViewRange          = 5;
         herbivoreViewRange          = 3;
+        carnivoreInitialEnergy      = 80.0;
+        herbivoreInitialEnergy      = 50.0;
+        plantInitialEnergy         = 20.0;
 
         switch (scenario) {
             case BALANCED:
                 // Stable predator-prey cycle — populations fluctuate but
                 // neither species goes extinct.
-                plantBirthRate      = 0.30;
                 herbivoreBirthRate  = 0.20;
                 carnivoreBirthRate  = 0.10;
                 herbivoreDeathRate  = 0.05;
@@ -63,7 +79,6 @@ public class SimulationConfig implements IOrganismConfig{
             case OVERPOPULATION:
                 // High birth rates → one species grows excessively →
                 // resource depletion demo.
-                plantBirthRate      = 0.50;
                 herbivoreBirthRate  = 0.40;
                 carnivoreBirthRate  = 0.20;
                 herbivoreDeathRate  = 0.02;
@@ -77,7 +92,6 @@ public class SimulationConfig implements IOrganismConfig{
             case EXTINCTION:
                 // Very low birth + high death rates → one species
                 // disappears, cascading collapse demo.
-                plantBirthRate      = 0.10;
                 herbivoreBirthRate  = 0.05;
                 carnivoreBirthRate  = 0.02;
                 herbivoreDeathRate  = 0.20;
@@ -169,11 +183,57 @@ public class SimulationConfig implements IOrganismConfig{
         return herbivoreViewRange;
     }
 
-    public int getMaxPlants() {
-        return maxPlants;
+    @Override
+    public double getPlantMaxEnergy() {
+        return plantMaxEnergy;
     }
 
-    // Runtime-adjustable setters (called by RuntimeSettingsPanel sliders)
+    @Override
+    public double getHerbivoreMaxEnergy() {
+        return herbivoreMaxEnergy;
+    }
+
+    @Override
+    public double getCarnivoreMaxEnergy() {
+        return carnivoreMaxEnergy;
+    }
+
+    public int getMaxPlants() {
+        return (int)(gridWidth * gridHeight * plantCapacityRatio);
+    }
+
+    public int getMaxHistorySize() {
+        return maxHistorySize;
+    }
+
+    public int getPlantSpawnInterval() {
+        return plantSpawnInterval;
+    }
+
+    public int getPlantsPerSpawn() {
+        return plantsPerSpawn;
+    }
+
+    public double getPlantCapacityRatio() {
+        return plantCapacityRatio;
+    }
+
+    @Override
+    public double getCarnivoreInitialEnergy() {
+        return carnivoreInitialEnergy;
+    }
+
+    @Override
+    public double getHerbivoreInitialEnergy() {
+        return herbivoreInitialEnergy;
+    }
+
+    @Override
+    public double getPlantInitialEnergy() {
+        return plantInitialEnergy;
+    }  
+    
+    // Runtime-adjustable setters
     // Each validates its range and returns false so the UI can react.
     public boolean setMovementSpeed(int speed) {
         if (speed < 1 || speed > 5) return false;
@@ -208,6 +268,32 @@ public class SimulationConfig implements IOrganismConfig{
     public boolean setEnergyEfficiency(double eff) {
         if (eff < 0.05 || eff > 0.30) return false;
         this.energyEfficiency = eff;
+        return true;
+    }
+
+    public boolean setPlantCapacityRatio(double ratio) {
+        if (ratio < 0.05 || ratio > 0.80) return false;
+        this.plantCapacityRatio = ratio;
+        return true;
+    }
+
+    public boolean setPlantSpawnInterval(int interval) {
+        if (interval < 1 || interval > 100) return false;
+        this.plantSpawnInterval = interval;
+        return true;
+    }
+
+    public boolean setPlantsPerSpawn(int count) {
+        if (count < 1 || count > 50) return false;
+        this.plantsPerSpawn = count;
+        return true;
+    }
+
+    public boolean setMaxPlants(int max) {
+        // backward-compat: derive ratio from explicit max
+        int totalCells = gridWidth * gridHeight;
+        if (max < 0 || max > totalCells) return false;
+        this.plantCapacityRatio = (double) max / totalCells;
         return true;
     }
 

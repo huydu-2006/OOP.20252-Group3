@@ -11,12 +11,14 @@ public interface IOrganismConfig {
     public double getHerbivoreDeathRate();
     public double getHerbivoreMaxEnergy();
     public int getHerbivoreViewRange();
+    public double getHerbivoreInitialEnergy();
 
     public double getCarnivoreBirthRate();
     public double getCarnivoreDeathRate();
     public double getCarnivoreMaxEnergy();
     public int getCarnivoreViewRange();
-    
+    public double getCarnivoreInitialEnergy();
+
     public double getReproductionEnergyThreshold();
     public int getMovementSpeed();
     

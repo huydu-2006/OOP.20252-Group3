@@ -70,7 +70,7 @@ public class Carnivore extends Animal {
                 && Math.random() < this.birthRate)
         {
             this.energy -= this.maxEnergy * 0.3;
-            return new Carnivore(this.x + 1, this.y, this.energy, this.config);
+            return new Carnivore(this.x + 1, this.y, config.getCarnivoreInitialEnergy(), this.config);
         }
         return null;
     }
