@@ -2,94 +2,65 @@ package view.screens;
 
 import view.MainApp;
 import view.config.SimulationConfig;
+import view.interfaces.Configurable;
+import view.interfaces.Validatable;
 import view.panels.configpanels.ConfigPanel;
 
 import javax.swing.*;
 import java.awt.*;
 
-public class ConfigScreen extends JPanel {
-
-    private MainApp parent;
+public class ConfigScreen extends BaseScreen {
 
     private ConfigPanel configPanel;
 
-    private JButton startBtn;
+    // Stored as interfaces — polymorphic usage
+    private Validatable validatable;
+    private Configurable<SimulationConfig> configurable;
 
+    private JButton startBtn;
     private JButton backBtn;
 
     public ConfigScreen(MainApp parent) {
-
-        this.parent = parent;
-
+        super(parent);
         initComponents();
-
         initLayout();
-
         initActions();
     }
 
-    private void initComponents() {
+    @Override
+    protected void initComponents() {
+        configPanel  = new ConfigPanel();
+        validatable  = configPanel;   // ConfigPanel implements Validatable
+        configurable = configPanel;   // ConfigPanel implements Configurable<SimulationConfig>
 
-        configPanel =
-                new ConfigPanel();
+        startBtn = new JButton("Start Simulation");
+        backBtn  = new JButton("Back");
 
-        startBtn =
-                new JButton("Start Simulation");
-
-        backBtn =
-                new JButton("Back");
-
-        Font buttonFont =
-                new Font(
-                        "Arial",
-                        Font.BOLD,
-                        16
-                );
-
+        Font buttonFont = new Font("Arial", Font.BOLD, 16);
         startBtn.setFont(buttonFont);
-
         backBtn.setFont(buttonFont);
     }
 
-    private void initLayout() {
-
+    @Override
+    protected void initLayout() {
         setLayout(new BorderLayout());
 
-        JPanel bottomPanel =
-                new JPanel();
-
+        JPanel bottomPanel = new JPanel();
         bottomPanel.add(startBtn);
-
         bottomPanel.add(backBtn);
 
         add(configPanel, BorderLayout.CENTER);
-
         add(bottomPanel, BorderLayout.SOUTH);
     }
 
-    private void initActions() {
-
+    @Override
+    protected void initActions() {
         startBtn.addActionListener(e -> {
-
-            if (!configPanel.validateInput()) {
-                return;
-            }
-
-            SimulationConfig config =
-                    configPanel.buildConfig();
-
-            parent.switchScreen(
-                    new SimulationScreen(
-                            parent,
-                            config
-                    )
-            );
+            if (!validatable.validateInput()) return;       // polymorphic call via Validatable
+            SimulationConfig config = configurable.buildConfig(); // polymorphic call via Configurable
+            parent.switchScreen(new SimulationScreen(parent, config));
         });
 
-        backBtn.addActionListener(e ->
-                parent.switchScreen(
-                        new MainMenuScreen(parent)
-                )
-        );
+        backBtn.addActionListener(e -> navigateBack());
     }
 }
