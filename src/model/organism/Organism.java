@@ -8,7 +8,8 @@ public abstract class Organism {
     protected int y;
     protected double energy;
     protected int age;
-    protected double maxEnergy; // this field will be set in the constructor of the subclasses
+    protected double maxEnergy;
+    protected int maxAge; 
     protected IOrganismConfig config;
 
     public Organism(int x, int y, double energy, IOrganismConfig config){
