@@ -1,49 +1,45 @@
 package view.panels.contentpanels;
 
+import view.panels.CardContainerPanel;
+
 import javax.swing.*;
 import javax.swing.border.*;
 import java.awt.*;
 
-public class InfoCardPanel extends JPanel {
-
-    private JPanel contentPanel;
+public class InfoCardPanel extends CardContainerPanel {
 
     public InfoCardPanel(String titleText, Color accentColor) {
+        super(titleText, accentColor);
+    }
 
-        setLayout(new BorderLayout());
-
+    @Override
+    protected void applyContainerStyle() {
         setBackground(new Color(34, 40, 49));
+        setBorder(new CompoundBorder(
+                new LineBorder(new Color(70, 70, 70), 2, true),
+                new EmptyBorder(15, 15, 15, 15)
+        ));
+    }
 
-        setBorder(
-                new CompoundBorder(
-                        new LineBorder(new Color(70, 70, 70), 2, true),
-                        new EmptyBorder(15, 15, 15, 15)
-                )
-        );
+    @Override
+    protected JLabel createTitleLabel(String text, Color accentColor) {
+        JLabel label = new JLabel(text);
+        label.setFont(new Font("Arial", Font.BOLD, 24));
+        label.setForeground(accentColor);
+        return label;
+    }
 
-        JLabel title = new JLabel(titleText);
+    @Override
+    protected Border getTitleBorder() {
+        return new EmptyBorder(0, 0, 15, 0);
+    }
 
-        title.setFont(new Font("Arial", Font.BOLD, 24));
-
-        title.setForeground(accentColor);
-
-        title.setBorder(new EmptyBorder(0, 0, 15, 0));
-
-        contentPanel = new JPanel();
-
-        contentPanel.setLayout(new BoxLayout(contentPanel, BoxLayout.Y_AXIS));
-
-        contentPanel.setBackground(new Color(34, 40, 49));
-
-        add(title, BorderLayout.NORTH);
-
-        add(contentPanel, BorderLayout.CENTER);
+    @Override
+    protected Color getContentBackground() {
+        return new Color(34, 40, 49);
     }
 
     public void addItem(InfoItemPanel item) {
-
-        contentPanel.add(item);
-
-        contentPanel.add(Box.createVerticalStrut(10));
+        addToContent(item, 10);
     }
 }

@@ -4,30 +4,20 @@ import view.MainApp;
 import view.panels.contentpanels.BackstoryPanel;
 import view.panels.contentpanels.PurposePanel;
 
-import javax.swing.*;
-import java.awt.*;
+import java.util.Arrays;
+import java.util.List;
 
-public class AboutScreen extends JPanel {
-
-    private MainApp parent;
+public class AboutScreen extends TabbedScreen {
 
     public AboutScreen(MainApp parent) {
+        super(parent);
+    }
 
-        this.parent = parent;
-
-        setLayout(new BorderLayout());
-
-        JTabbedPane tabs = new JTabbedPane();
-
-        tabs.addTab("Purpose", new PurposePanel());
-        tabs.addTab("Backstory", new BackstoryPanel());
-
-        JButton backBtn = new JButton("Back");
-
-        backBtn.addActionListener(e ->
-                parent.switchScreen(new MainMenuScreen(parent)));
-
-        add(tabs, BorderLayout.CENTER);
-        add(backBtn, BorderLayout.SOUTH);
+    @Override
+    protected List<TabEntry> getTabEntries() {
+        return Arrays.asList(
+                new TabEntry("Purpose",   new PurposePanel()),
+                new TabEntry("Backstory", new BackstoryPanel())
+        );
     }
 }

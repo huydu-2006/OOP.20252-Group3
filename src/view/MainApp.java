@@ -1,5 +1,6 @@
 package view;
 
+import view.screens.BaseScreen;
 import view.screens.MainMenuScreen;
 
 import javax.swing.*;
@@ -7,7 +8,7 @@ import java.awt.*;
 
 public class MainApp extends JFrame {
 
-    private JPanel currentScreen;
+    private BaseScreen currentScreen;
 
     public MainApp() {
         setTitle("Ecosystem Food Chain Simulator");
@@ -17,18 +18,14 @@ public class MainApp extends JFrame {
         setLayout(new BorderLayout());
 
         switchScreen(new MainMenuScreen(this));
-
         setVisible(true);
     }
 
-    public void switchScreen(JPanel screen) {
-        if (currentScreen != null) {
-            remove(currentScreen);
-        }
-
+    // Accepts BaseScreen instead of JPanel — enforces the screen hierarchy
+    public void switchScreen(BaseScreen screen) {
+        if (currentScreen != null) remove(currentScreen);
         currentScreen = screen;
         add(currentScreen, BorderLayout.CENTER);
-
         revalidate();
         repaint();
     }
