@@ -2,6 +2,7 @@ package model.grid;
 
 import java.util.ArrayList;
 import java.util.List;
+import model.organism.IContainIGridReadable;
 import model.organism.Organism;
 
 public class Grid implements IGridReadable {
@@ -65,6 +66,9 @@ public class Grid implements IGridReadable {
         boolean added = cell.addOrganism(organism);
         if (added) {
             organisms.add(organism);
+            if (organism instanceof IContainIGridReadable) {
+                ((IContainIGridReadable) organism).setGrid(this);
+            }
         }
         return added;
     }

@@ -4,7 +4,6 @@ import java.util.*;
 import model.grid.Grid;
 import model.organism.Carnivore;
 import model.organism.Herbivore;
-import model.organism.IContainIGridReadable;
 import model.organism.IReproducible;
 import model.organism.Organism;
 import model.organism.Plant;
@@ -48,9 +47,6 @@ public class SimulationEngine {
             int oldX = org.getX();
             int oldY = org.getY();
 
-            if (org instanceof IContainIGridReadable) {
-                ((IContainIGridReadable) org).setGrid(this.grid);
-            }
             org.update();
 
             int newX = org.getX();
