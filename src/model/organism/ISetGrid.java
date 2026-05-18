@@ -2,6 +2,6 @@ package model.organism;
 
 import model.grid.IGridReadable;
 
-public interface IContainIGridReadable {
+public interface ISetGrid {
     void setGrid(IGridReadable grid);
 }
