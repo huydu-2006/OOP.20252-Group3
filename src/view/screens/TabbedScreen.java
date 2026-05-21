@@ -19,21 +19,21 @@ public abstract class TabbedScreen extends BaseScreen {
         super(parent);
         initComponents();
         initLayout();
-        initActions();
+        initActions(); //separation of concerns: initComponents creates components, initLayout arranges them, initActions attaches behavior. This keeps each method focused and easier to maintain.
     }
 
     @Override
-    protected final void initComponents() {
+    protected final void initComponents() { // encapsulated method to initialize components, with runtime polymorphism for tab entries
         tabs = new JTabbedPane();
         backBtn = new JButton("Back");
-        // Polymorphic dispatch: calls the subclass override of getTabEntries()
+        // runtime polymorphism: getTabEntries() will call the subclass's implementation, allowing each screen to define its own tabs
         for (TabEntry entry : getTabEntries()) {
             tabs.addTab(entry.title(), entry.panel());
         }
     }
 
     @Override
-    protected final void initLayout() {
+    protected final void initLayout() {//encapsulated method to set up the layout, with a consistent structure for all tabbed screens
         setLayout(new BorderLayout());
         add(tabs, BorderLayout.CENTER);
         add(backBtn, BorderLayout.SOUTH);
@@ -47,8 +47,8 @@ public abstract class TabbedScreen extends BaseScreen {
     /** Subclasses declare their tab titles and panels here. */
     protected abstract List<TabEntry> getTabEntries();
 
-    // Simple value holder — no record syntax needed, works on Java 8+
-    protected static class TabEntry {
+    // Simple value holder 
+    protected static class TabEntry { // usage: new TabEntry("Tab Title", new SomePanel()) which is more readable than a 2-arg constructor with no field names
         private final String title;
         private final JPanel panel;
 
@@ -60,4 +60,4 @@ public abstract class TabbedScreen extends BaseScreen {
         public String title() { return title; }
         public JPanel panel() { return panel; }
     }
-}
+} //encapsulates the common structure of a tabbed screen, allowing subclasses to focus on their specific content by just providing the tab entries.

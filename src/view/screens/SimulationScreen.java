@@ -6,6 +6,7 @@ import view.interfaces.SimulationObserver;
 import view.panels.simulationpanels.ControlPanel;
 import view.panels.simulationpanels.RuntimeSettingsPanel;
 import view.panels.simulationpanels.StatsPanel;
+import view.simulation.GridView;
 
 import javax.swing.*;
 import java.awt.*;
@@ -14,6 +15,7 @@ public class SimulationScreen extends BaseScreen {
 
     private final SimulationConfig config;
 
+    private GridView gridView;
     private ControlPanel controlPanel;
     private RuntimeSettingsPanel runtimeSettingsPanel;
     private StatsPanel statsPanel;
@@ -29,6 +31,7 @@ public class SimulationScreen extends BaseScreen {
 
     @Override
     protected void initComponents() {
+        gridView             = new GridView(config);
         controlPanel         = new ControlPanel();
         runtimeSettingsPanel = new RuntimeSettingsPanel();
         statsPanel           = new StatsPanel();
@@ -38,10 +41,8 @@ public class SimulationScreen extends BaseScreen {
     protected void initLayout() {
         setLayout(new BorderLayout(10, 10));
 
-        JPanel simulationArea = new JPanel();
-        simulationArea.setBackground(Color.DARK_GRAY);
+        JPanel simulationArea = gridView;
         simulationArea.setPreferredSize(new Dimension(700, 700));
-        simulationArea.setBorder(BorderFactory.createTitledBorder("Simulation Grid"));
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
@@ -66,7 +67,7 @@ public class SimulationScreen extends BaseScreen {
     }
 
     private void loadInitialStats() {
-        // Use StatsPanel as a SimulationObserver — interface polymorphism
+        // Use StatsPanel as a SimulationObserver - interface polymorphism
         SimulationObserver observer = statsPanel;
         observer.onStatsUpdated(
                 config.getPlantCount(),
