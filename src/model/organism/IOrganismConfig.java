@@ -6,18 +6,21 @@ public interface IOrganismConfig {
 
     public double getPlantPhotosynthesisRate();
     public double getPlantMaxEnergy();
+    public int getPlantMaxAge();
 
     public double getHerbivoreBirthRate();
     public double getHerbivoreDeathRate();
     public double getHerbivoreMaxEnergy();
     public int getHerbivoreViewRange();
     public double getHerbivoreInitialEnergy();
+    public int getHerbivoreMaxAge();
 
     public double getCarnivoreBirthRate();
     public double getCarnivoreDeathRate();
     public double getCarnivoreMaxEnergy();
     public int getCarnivoreViewRange();
     public double getCarnivoreInitialEnergy();
+    public int getCarnivoreMaxAge();
 
     public double getReproductionEnergyThreshold();
     public int getMovementSpeed();
