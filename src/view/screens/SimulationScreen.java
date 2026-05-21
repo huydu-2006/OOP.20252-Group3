@@ -23,8 +23,11 @@ public class SimulationScreen extends BaseScreen {
         this.config = config;
         initComponents();
         initLayout();
-        initActions();
-        loadInitialStats();
+        
+        //initActions();
+        //loadInitialStats();
+        
+        new controller.Controller(this, config);
     }
 
     @Override
@@ -74,5 +77,17 @@ public class SimulationScreen extends BaseScreen {
                 config.getCarnivoreCount(),
                 0
         );
+    }
+
+    public ControlPanel getControlPanel(){
+        return controlPanel;
+    }
+
+    public StatsPanel getStatsPanel(){
+        return statsPanel;
+    }
+
+    public RuntimeSettingsPanel getRuntimeSettingsPanel(){
+        return runtimeSettingsPanel;
     }
 }
