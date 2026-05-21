@@ -15,7 +15,7 @@ public class MainMenuScreen extends BaseScreen {
     private MenuButton quitBtn;
 
     public MainMenuScreen(MainApp parent) {
-        super(parent);
+        super(parent); // Pass parent to BaseScreen constructor
         initComponents();
         initLayout();
         initActions();

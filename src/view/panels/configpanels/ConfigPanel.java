@@ -17,7 +17,8 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
     private JPanel cardPanel;
     private CardLayout cardLayout;
 
-    public ConfigPanel() {
+    public ConfigPanel() 
+    {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
         setBackground(new Color(24, 28, 34));
         setBorder(new EmptyBorder(20, 40, 20, 40));
@@ -31,7 +32,7 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
         cardPanel  = new JPanel(cardLayout);
         cardPanel.setOpaque(false);
         cardPanel.add(customConfigPanel, "CUSTOM");
-        cardPanel.add(scenarioPanel,     "SCENARIO");
+        cardPanel.add(scenarioPanel, "SCENARIO");
 
         SectionPanel gridSection = new SectionPanel("GRID SETTINGS", new Color(33, 150, 243));
         gridSection.addContent(gridSizePanel);

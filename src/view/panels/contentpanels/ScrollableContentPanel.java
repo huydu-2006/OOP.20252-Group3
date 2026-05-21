@@ -15,7 +15,7 @@ public abstract class ScrollableContentPanel extends JPanel {
         setLayout(new BorderLayout());
         setBackground(new Color(24, 28, 34));
 
-        JPanel container = createContainer();
+        JPanel container = createContainer(); // container for Purpose,background, etc. cards
         buildContent(container);   // polymorphic dispatch to subclass
 
         JScrollPane scrollPane = new JScrollPane(container);
@@ -23,7 +23,7 @@ public abstract class ScrollableContentPanel extends JPanel {
         add(scrollPane, BorderLayout.CENTER);
     }
 
-    private JPanel createContainer() {
+    private JPanel createContainer() { //encapsulated method to create the container panel with consistent styling
         JPanel container = new JPanel();
         container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
         container.setBackground(new Color(24, 28, 34));

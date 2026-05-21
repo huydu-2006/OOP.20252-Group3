@@ -29,7 +29,7 @@ public abstract class CardContainerPanel extends JPanel {
 
     protected abstract void applyContainerStyle();
     protected abstract JLabel createTitleLabel(String text, Color accentColor);
-    protected abstract Border getTitleBorder();
+    protected abstract Border getTitleBorder(); // spacing between title and content
     protected abstract Color getContentBackground();
 
     protected void addToContent(Component component, int spacing) {
@@ -37,7 +37,4 @@ public abstract class CardContainerPanel extends JPanel {
         contentPanel.add(Box.createVerticalStrut(spacing));
     }
 
-    public JPanel getContentPanel() {
-        return contentPanel;
-    }
 }
