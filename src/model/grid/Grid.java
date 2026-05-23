@@ -15,10 +15,10 @@ public class Grid implements IGridReadable {
     public Grid(int width, int height) {
         this.width = width;
         this.height = height;
-        this.cells = new Cell[width][height];
+        this.cells = new Cell[height][width];
         this.organisms = new ArrayList<>();
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
+        for (int x = 0; x < height; x++) {
+            for (int y = 0; y < width; y++) {
                 cells[x][y] = new Cell(x, y);
             }
         }
@@ -85,8 +85,8 @@ public class Grid implements IGridReadable {
     }
 
     public void clearOrganisms() {
-        for (int x = 0; x < width; x++) {
-            for (int y = 0; y < height; y++) {
+        for (int x = 0; x < height; x++) {
+            for (int y = 0; y < width; y++) {
                 cells[x][y].clearOrganism();
             }
         }
@@ -110,6 +110,6 @@ public class Grid implements IGridReadable {
     }
 
     public boolean isValidPosition(int x, int y) {
-        return x >= 0 && y >= 0 && x < width && y < height;
+        return x >= 0 && y >= 0 && x < height && y < width;
     }
 }

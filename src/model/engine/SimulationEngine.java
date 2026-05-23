@@ -15,31 +15,33 @@ public class SimulationEngine {
     private int tick;
     private boolean running;
     private SimulationConfig config;
-    private Tracker energyTracker;
-    private Tracker populationTracker;
+    private EnergyTracker energyTracker;
+    private PopulationTracker populationTracker;
     private Random random;
     private int ticksSinceLastPlantSpawn;
+    private Caretaker caretaker;
 
     public SimulationEngine(SimulationConfig config) {
         this.config = config;
         this.grid = new Grid(config.getGridWidth(), config.getGridHeight());
         this.tick = 0;
         this.running = false;
-        this.energyTracker = new EnergyTracker(config.getEnergyEfficiency()); // Example transfer efficiency
+        this.energyTracker = new EnergyTracker(config.getEnergyEfficiency());
         this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
         this.random = new Random();
         this.ticksSinceLastPlantSpawn = 0;
-        grid.clearOrganisms();
         spawnInitialOrganisms();
+        this.caretaker = new Caretaker(config.getMaxHistorySize());
+        caretaker.push(createMemento());
     }
 
     public boolean step() {
-        List<Organism> snapshot = new ArrayList<>(grid.getOrganisms());
-        Collections.shuffle(snapshot);
+        List<Organism> organisms = new ArrayList<>(grid.getOrganisms());
+        Collections.shuffle(organisms);
 
         List<Organism> newOffspring = new ArrayList<>();
 
-        for (Organism org : snapshot) {
+        for (Organism org : organisms) {
             if (!org.isAlive()) {
                 continue;
             }
@@ -66,7 +68,7 @@ public class SimulationEngine {
         }
 
         for (Organism org : grid.getOrganisms()) {
-            if (!org.isAlive() && grid.isValidPosition(org.getX(), org.getY())) {
+            if (!org.isAlive()) {
                 grid.clearOrganism(org.getX(), org.getY());
             }
         }
@@ -77,9 +79,10 @@ public class SimulationEngine {
 
         tick++;
         ticksSinceLastPlantSpawn++;
+        spawnPlants();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
-        spawnPlants();
+        caretaker.push(createMemento());
         return true;
     }
 
@@ -99,115 +102,188 @@ public class SimulationEngine {
         return true;
     }
 
+    public boolean isRunning() {
+        return running;
+    }
+
     public boolean reset() {
-        for (int x = 0; x < config.getGridWidth(); x++) {
-            for (int y = 0; y < config.getGridHeight(); y++) {
-                grid.clearOrganism(x, y);
-            }
-        }
+        grid.clearOrganisms();
         populationTracker.reset();
         energyTracker.reset();
         tick = 0;
         ticksSinceLastPlantSpawn = 0;
         running = false;
         spawnInitialOrganisms();
+        caretaker.clear();
+        caretaker.push(createMemento());
         return true;
-    }
-
-    public void spawnInitialOrganisms() {
-        int width = config.getGridWidth();
-        int height = config.getGridHeight();
-
-        for (int i = 0; i < config.getInitialPlants(); i++) {
-            int x, y;
-            int attempts = 0;
-            do {
-                x = random.nextInt(width);
-                y = random.nextInt(height);
-                attempts++;
-            } while(!grid.isEmpty(x, y) && attempts < 100);
-
-            if (grid.isEmpty(x, y)) {
-                Plant plant = new Plant(x, y, config.getPlantInitialEnergy(), this.config);
-                grid.addOrganism(x, y, plant);
-            }
-        }
-
-        for (int i = 0; i < config.getInitialHerbivores(); i++) {
-            int x, y;
-            int attempts = 0;
-            do {
-                x = random.nextInt(width);
-                y = random.nextInt(height);
-                attempts++;
-            } while(!grid.isEmpty(x, y) && attempts < 100);
-
-            if (grid.isEmpty(x, y)) {
-                Herbivore herbivore = new Herbivore(x, y, config.getHerbivoreInitialEnergy(), this.config);
-                grid.addOrganism(x, y, herbivore);
-            }
-        }
-
-        for (int i = 0; i < config.getInitialCarnivores(); i++) {
-            int x, y;
-            int attempts = 0;
-            do {
-                x = random.nextInt(width);
-                y = random.nextInt(height);
-                attempts++;
-            } while(!grid.isEmpty(x, y) && attempts < 100);
-
-            if (grid.isEmpty(x, y)) {
-                Carnivore carnivore = new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config);
-                grid.addOrganism(x, y, carnivore);
-            }
-        }
-    }
-
-    private void spawnPlants() {
-        int currentPlantCount = 0;
-        for (Organism org : grid.getOrganisms()) {
-            if (org instanceof Plant && org.isAlive()) {
-                currentPlantCount++;
-            }
-        }
-
-        int maxPlants = config.getMaxPlants();
-        if (currentPlantCount >= maxPlants) return;
-
-        if (ticksSinceLastPlantSpawn < config.getPlantSpawnInterval()) return;
-
-        int width = config.getGridWidth();
-        int height = config.getGridHeight();
-        int toSpawn = Math.min(config.getPlantsPerSpawn(), maxPlants - currentPlantCount);
-
-        for (int i = 0; i < toSpawn; i++) {
-            int x, y;
-            int attempts = 0;
-            do {
-                x = random.nextInt(width);
-                y = random.nextInt(height);
-                attempts++;
-            } while (!grid.isEmpty(x, y) && attempts < 100);
-
-            if (grid.isEmpty(x, y)) {
-                Plant plant = new Plant(x, y, config.getPlantInitialEnergy(), this.config);
-                grid.addOrganism(x, y, plant);
-            }
-        }
-
-        ticksSinceLastPlantSpawn = 0;
-    }
-
-    public Grid getGrid() {
-        return grid;
     }
 
     public int getTick() {
         return tick;
     }
 
-    public boolean isRunning() {
-        return running;
+    private void spawnOrganisms(int count, IOrganismFactory organismFactory) {
+        for (int i = 0; i < count; i++) {
+            int[] position = findRandomEmptyPosition();
+            if (position == null) {
+                return;
+            }
+
+            int x = position[0];
+            int y = position[1];
+            grid.addOrganism(x, y, organismFactory.create(x, y));
+        }
+    }
+
+    public void spawnInitialOrganisms() {
+        spawnOrganisms(config.getInitialPlants(),
+                (int x, int y) -> new Plant(x, y, config.getPlantInitialEnergy(), this.config));
+        spawnOrganisms(config.getInitialHerbivores(),
+                (int x, int y) -> new Herbivore(x, y, config.getHerbivoreInitialEnergy(), this.config));
+        spawnOrganisms(config.getInitialCarnivores(),
+                (int x, int y) -> new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config));
+    }
+
+    private void spawnPlants() {
+        if (ticksSinceLastPlantSpawn < config.getPlantSpawnInterval()) return;
+        int currentPlantCount = 0;
+        for (Organism org : grid.getOrganisms()) {
+            if (org instanceof Plant) {
+                currentPlantCount++;
+            }
+        }
+
+        if (currentPlantCount >= config.getMaxPlants()) return;
+        int toSpawn = Math.min(config.getPlantsPerSpawn(), config.getMaxPlants() - currentPlantCount);
+        spawnOrganisms(toSpawn,
+            (x, y) -> new Plant(x, y, config.getPlantInitialEnergy(), this.config));
+
+        ticksSinceLastPlantSpawn = 0;
+    }
+
+    public boolean undo() {
+        if (!canUndo()) return false;
+        EcosystemSnapshot memento = caretaker.undo();
+        restoreFromMemento(memento);
+        return true;
+    }
+
+    public boolean redo() {
+        if (!canRedo()) return false;
+        EcosystemSnapshot memento = caretaker.redo();
+        restoreFromMemento(memento);
+        return true;
+    }
+
+    public boolean canUndo() { return caretaker.canUndo(); }
+    public boolean canRedo() { return caretaker.canRedo(); }
+    public int getHistorySize() { return caretaker.getHistorySize(); }
+    public int getHistoryPointer() { return caretaker.getPointer(); }
+    public boolean isHistoryAtTip() { return caretaker.isAtTip(); }
+
+    private EcosystemSnapshot createMemento() {
+        List<EntityData> entityList = new ArrayList<>();
+        for (Organism org : grid.getOrganisms()) {
+            int tsp = 0;
+            if (org instanceof Plant p) {
+                tsp = p.getTimeSinceSpawn();
+            }
+            entityList.add(new EntityData(
+                org.getClass().getSimpleName(),
+                org.getX(), org.getY(), org.getEnergy(), org.getAge(), tsp));
+        }
+
+        List<Integer> plantHist =  populationTracker.getPlantHistory();
+        List<Integer> herbHist =  populationTracker.getHerbivoreHistory();
+        List<Integer> carnHist =  populationTracker.getCarnivoreHistory();
+        int tick =  getTick();
+
+        List<Double> energyLog = energyTracker.getEnergyFlowLog();
+        double plantE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_PLANT);
+        double herbE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
+        double carnE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
+
+        return new EcosystemSnapshot(tick, ticksSinceLastPlantSpawn, Organism.getCounter(),
+            entityList, plantHist, herbHist, carnHist, tick, energyLog,
+            plantE, herbE, carnE);
+    }
+
+    private void restoreFromMemento(EcosystemSnapshot memento) {
+        grid.clearOrganisms();
+        Organism.setCounter(memento.organismCounter);
+
+        for (EntityData e : memento.entities) {
+            Organism org = switch (e.type()) {
+                case "Plant" -> new Plant(e.x(), e.y(), e.energy(), config);
+                case "Herbivore" -> new Herbivore(e.x(), e.y(), e.energy(), config);
+                case "Carnivore" -> new Carnivore(e.x(), e.y(), e.energy(), config);
+                default -> throw new IllegalStateException("Unknown type: " + e.type());
+            };
+            org.setAge(e.age());
+            if (org instanceof Plant p) {
+                p.setTimeSinceSpawn(e.timeSinceSpawn());
+            }
+            grid.addOrganism(e.x(), e.y(), org);
+        }
+
+        this.tick = memento.tick;
+        this.ticksSinceLastPlantSpawn = memento.ticksSinceLastPlantSpawn;
+
+        populationTracker.restoreState(
+            memento.plantHistory, memento.herbivoreHistory,
+            memento.carnivoreHistory, memento.populationTrackerTick);
+        energyTracker.restoreState(
+            memento.energyFlowLog, memento.totalPlantEnergy,
+            memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
+    }
+
+    public record EntityData(String type, int x, int y, double energy, int age, int timeSinceSpawn) {}
+
+    public static class EcosystemSnapshot {
+        private final int tick;
+        private final int ticksSinceLastPlantSpawn;
+        private final int organismCounter;
+        private final List<EntityData> entities;
+        private final List<Integer> plantHistory;
+        private final List<Integer> herbivoreHistory;
+        private final List<Integer> carnivoreHistory;
+        private final int populationTrackerTick;
+        private final List<Double> energyFlowLog;
+        private final double totalPlantEnergy;
+        private final double totalHerbivoreEnergy;
+        private final double totalCarnivoreEnergy;
+
+        private EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn, int organismCounter,
+                List<EntityData> entities, List<Integer> plantHistory, List<Integer> herbivoreHistory,
+                List<Integer> carnivoreHistory, int populationTrackerTick, List<Double> energyFlowLog,
+                double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
+            this.tick = tick;
+            this.ticksSinceLastPlantSpawn = ticksSinceLastPlantSpawn;
+            this.organismCounter = organismCounter;
+            this.entities = List.copyOf(entities);
+            this.plantHistory = List.copyOf(plantHistory);
+            this.herbivoreHistory = List.copyOf(herbivoreHistory);
+            this.carnivoreHistory = List.copyOf(carnivoreHistory);
+            this.populationTrackerTick = populationTrackerTick;
+            this.energyFlowLog = List.copyOf(energyFlowLog);
+            this.totalPlantEnergy = totalPlantEnergy;
+            this.totalHerbivoreEnergy = totalHerbivoreEnergy;
+            this.totalCarnivoreEnergy = totalCarnivoreEnergy;
+        }
+    }
+
+    public int[] findRandomEmptyPosition() {
+        int width = config.getGridWidth();
+        int height = config.getGridHeight();
+
+        for (int attempts = 0; attempts < 100; attempts++) {
+            int x = random.nextInt(height);
+            int y = random.nextInt(width);
+            if (grid.isEmpty(x, y)) {
+                return new int[] {x, y};
+            }
+        }
+        return null;
     }
 }

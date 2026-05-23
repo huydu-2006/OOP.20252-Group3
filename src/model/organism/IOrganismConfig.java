@@ -6,6 +6,7 @@ public interface IOrganismConfig {
 
     public double getPlantPhotosynthesisRate();
     public double getPlantMaxEnergy();
+    public double getPlantInitialEnergy();
 
     public double getHerbivoreBirthRate();
     public double getHerbivoreDeathRate();

@@ -63,6 +63,17 @@ public class PopulationTracker implements Tracker {
         return currentTick;
     }
  
+    public void restoreState(List<Integer> plantHistory, List<Integer> herbivoreHistory,
+                              List<Integer> carnivoreHistory, int currentTick) {
+        this.plantHistory.clear();
+        this.plantHistory.addAll(plantHistory);
+        this.herbivoreHistory.clear();
+        this.herbivoreHistory.addAll(herbivoreHistory);
+        this.carnivoreHistory.clear();
+        this.carnivoreHistory.addAll(carnivoreHistory);
+        this.currentTick = currentTick;
+    }
+
     @Override
     public void reset() {
         plantHistory.clear();

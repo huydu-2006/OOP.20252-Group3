@@ -50,4 +50,25 @@ public abstract class Organism {
     public String getId(){
         return this.id;
     }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
+    public int getAge() {
+        return this.age;
+    }
+
+    public void setPosition(int x, int y) {
+        this.x = x;
+        this.y = y;
+    }
+
+    public static int getCounter() {
+        return counter;
+    }
+
+    public static void setCounter(int value) {
+        counter = value;
+    }
 }
