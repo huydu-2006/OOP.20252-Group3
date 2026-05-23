@@ -2,151 +2,74 @@ package view.screens;
 
 import view.MainApp;
 import view.config.SimulationConfig;
+import view.interfaces.SimulationObserver;
 import view.panels.simulationpanels.ControlPanel;
 import view.panels.simulationpanels.RuntimeSettingsPanel;
 import view.panels.simulationpanels.StatsPanel;
+import view.simulation.GridView;
 
 import javax.swing.*;
 import java.awt.*;
 
-public class SimulationScreen extends JPanel {
+public class SimulationScreen extends BaseScreen {
 
-    private MainApp parent;
+    private final SimulationConfig config;
 
-    private SimulationConfig config;
-
+    private GridView gridView;
     private ControlPanel controlPanel;
     private RuntimeSettingsPanel runtimeSettingsPanel;
     private StatsPanel statsPanel;
 
-    public SimulationScreen(
-            MainApp parent,
-            SimulationConfig config
-    ) {
-
-        this.parent = parent;
+    public SimulationScreen(MainApp parent, SimulationConfig config) {
+        super(parent);
         this.config = config;
-
         initComponents();
         initLayout();
         initActions();
-
-        loadMockData();
+        loadInitialStats();
     }
 
-    private void initComponents() {
-
-        controlPanel = new ControlPanel();
-
-        runtimeSettingsPanel =
-                new RuntimeSettingsPanel();
-
-        statsPanel = new StatsPanel();
+    @Override
+    protected void initComponents() {
+        gridView             = new GridView(config);
+        controlPanel         = new ControlPanel();
+        runtimeSettingsPanel = new RuntimeSettingsPanel();
+        statsPanel           = new StatsPanel();
     }
 
-    private void initLayout() {
-
+    @Override
+    protected void initLayout() {
         setLayout(new BorderLayout(10, 10));
 
-        // =========================
-        // Fake Simulation Area
-        // =========================
-
-        JPanel simulationArea = new JPanel();
-
-        simulationArea.setBackground(Color.DARK_GRAY);
-
-        simulationArea.setPreferredSize(
-                new Dimension(700, 700)
-        );
-
-        simulationArea.setBorder(
-                BorderFactory.createTitledBorder(
-                        "Simulation Grid"
-                )
-        );
-
-        // =========================
-        // Right Sidebar
-        // =========================
+        JPanel simulationArea = gridView;
+        simulationArea.setPreferredSize(new Dimension(700, 700));
 
         JPanel rightPanel = new JPanel();
-
-        rightPanel.setLayout(
-                new BoxLayout(
-                        rightPanel,
-                        BoxLayout.Y_AXIS
-                )
-        );
-
-        rightPanel.setPreferredSize(
-                new Dimension(300, 700)
-        );
-
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setPreferredSize(new Dimension(300, 700));
         rightPanel.add(controlPanel);
-
         rightPanel.add(Box.createVerticalStrut(15));
-
         rightPanel.add(statsPanel);
-
         rightPanel.add(Box.createVerticalStrut(15));
-
         rightPanel.add(runtimeSettingsPanel);
 
-        // =========================
-        // Add Components
-        // =========================
-
         add(simulationArea, BorderLayout.CENTER);
-
         add(rightPanel, BorderLayout.EAST);
     }
 
-    private void initActions() {
-
-        controlPanel.setOnStart(() -> {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Simulation Started"
-            );
-        });
-
-        controlPanel.setOnPause(() -> {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Simulation Paused"
-            );
-        });
-
-        controlPanel.setOnStep(() -> {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Next Simulation Step"
-            );
-        });
-
-        controlPanel.setOnReset(() -> {
-
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Simulation Reset"
-            );
-        });
-
-        controlPanel.setOnBack(() -> {
-
-            parent.switchScreen(
-                    new MainMenuScreen(parent)
-            );
-        });
+    @Override
+    protected void initActions() {
+        controlPanel.setOnStart(() -> JOptionPane.showMessageDialog(this, "Simulation Started"));
+        controlPanel.setOnPause(() -> JOptionPane.showMessageDialog(this, "Simulation Paused"));
+        controlPanel.setOnStep(()  -> JOptionPane.showMessageDialog(this, "Next Simulation Step"));
+        controlPanel.setOnReset(() -> JOptionPane.showMessageDialog(this, "Simulation Reset"));
+        controlPanel.setOnBack(()  -> navigateBack());
     }
 
-    private void loadMockData() {
-
-        statsPanel.updateStats(
+    private void loadInitialStats() {
+        // Use StatsPanel as a SimulationObserver - interface polymorphism
+        SimulationObserver observer = statsPanel;
+        observer.onStatsUpdated(
                 config.getPlantCount(),
                 config.getHerbivoreCount(),
                 config.getCarnivoreCount(),
