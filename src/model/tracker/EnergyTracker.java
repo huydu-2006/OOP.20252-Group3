@@ -79,6 +79,15 @@ public class EnergyTracker implements Tracker {
         this.transferEfficiency = v;
     }
     
+    public void restoreState(List<Double> energyFlowLog, double totalPlantEnergy,
+                              double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
+        this.energyFlowLog.clear();
+        this.energyFlowLog.addAll(energyFlowLog);
+        this.totalPlantEnergy = totalPlantEnergy;
+        this.totalHerbivoreEnergy = totalHerbivoreEnergy;
+        this.totalCarnivoreEnergy = totalCarnivoreEnergy;
+    }
+
     @Override
     public void reset() {
         totalPlantEnergy = totalHerbivoreEnergy = totalCarnivoreEnergy = 0.0;

@@ -2,7 +2,7 @@ package model.organism;
 
 import model.grid.IGridReadable;
 
-public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, IContainIGridReadable {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid {
 
     protected IGridReadable grid;
     protected int speed;

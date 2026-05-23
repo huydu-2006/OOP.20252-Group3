@@ -7,7 +7,7 @@ public class SimulationConfig implements IOrganismConfig{
     private int initialPlants;
     private int initialHerbivores;
     private int initialCarnivores;
-    private int maxHistorySize = 1000;
+    private int maxHistorySize;
 
     private double energyEfficiency;
     private double energyDecayRate;
@@ -47,6 +47,7 @@ public class SimulationConfig implements IOrganismConfig{
         // Common grid size for all scenarios
         gridWidth  = 20;
         gridHeight = 20;
+        maxHistorySize = 100;
 
         // Constants from spec (same across scenarios)
         energyEfficiency            = 0.10;  // 10% Rule — spec-mandated
