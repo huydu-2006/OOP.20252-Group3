@@ -185,13 +185,9 @@ public class SimulationEngine {
     private EcosystemSnapshot createMemento() {
         List<EntityData> entityList = new ArrayList<>();
         for (Organism org : grid.getOrganisms()) {
-            int tsp = 0;
-            if (org instanceof Plant p) {
-                tsp = p.getTimeSinceSpawn();
-            }
             entityList.add(new EntityData(
                 org.getClass().getSimpleName(),
-                org.getX(), org.getY(), org.getEnergy(), org.getAge(), tsp));
+                org.getX(), org.getY(), org.getEnergy(), org.getAge()));
         }
 
         List<Integer> plantHist =  populationTracker.getPlantHistory();
@@ -221,9 +217,6 @@ public class SimulationEngine {
                 default -> throw new IllegalStateException("Unknown type: " + e.type());
             };
             org.setAge(e.age());
-            if (org instanceof Plant p) {
-                p.setTimeSinceSpawn(e.timeSinceSpawn());
-            }
             grid.addOrganism(e.x(), e.y(), org);
         }
 
@@ -238,7 +231,7 @@ public class SimulationEngine {
             memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
     }
 
-    public record EntityData(String type, int x, int y, double energy, int age, int timeSinceSpawn) {}
+    public record EntityData(String type, int x, int y, double energy, int age) {}
 
     public static class EcosystemSnapshot {
         private final int tick;
@@ -285,5 +278,9 @@ public class SimulationEngine {
             }
         }
         return null;
+    }
+
+    public Grid getGrid() {
+        return grid;
     }
 }

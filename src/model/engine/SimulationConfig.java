@@ -15,18 +15,21 @@ public class SimulationConfig implements IOrganismConfig{
     private double plantPhotosynthesisRate;
     private double plantInitialEnergy;
     private double plantMaxEnergy;
+    private int plantMaxAge;
 
     private double carnivoreBirthRate;
     private double carnivoreDeathRate;
     private double carnivoreMaxEnergy;
     private int carnivoreViewRange;
     private double carnivoreInitialEnergy;
+    private int carnivoreMaxAge;
 
     private double herbivoreBirthRate;
     private double herbivoreDeathRate;
     private double herbivoreMaxEnergy;
     private int herbivoreViewRange;
     private double herbivoreInitialEnergy;
+    private int herbivoreMaxAge;
 
     private double reproductionEnergyThreshold;
     private int movementSpeed;
@@ -233,7 +236,21 @@ public class SimulationConfig implements IOrganismConfig{
     public double getPlantInitialEnergy() {
         return plantInitialEnergy;
     }  
-    
+
+    @Override
+    public int getCarnivoreMaxAge() {
+        return carnivoreMaxAge;
+    }
+
+    @Override
+    public int getHerbivoreMaxAge() {
+        return herbivoreMaxAge;
+    }
+
+    @Override
+    public int getPlantMaxAge() {
+        return plantMaxAge;
+    }
     // Runtime-adjustable setters
     // Each validates its range and returns false so the UI can react.
     public boolean setMovementSpeed(int speed) {
