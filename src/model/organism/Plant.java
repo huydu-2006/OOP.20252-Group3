@@ -10,14 +10,6 @@ public class Plant extends Organism{
         this.maxEnergy = config.getPlantMaxEnergy();
     }
 
-    public void setTimeSinceSpawn(int timeSinceSpawn) {
-        this.timeSinceSpawn = timeSinceSpawn;
-    }
-
-    public int getTimeSinceSpawn() {
-        return this.timeSinceSpawn;
-    }
-
     public void photosynthesize(){
         this.setEnergy(Math.min(this.getEnergy()+photosynthesisRate, this.maxEnergy));
     }
