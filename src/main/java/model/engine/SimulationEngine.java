@@ -56,7 +56,7 @@ public class SimulationEngine {
 
             if ((oldX != newX || oldY != newY) && grid.isValidPosition(newX, newY)) {
                 grid.clearOrganism(oldX, oldY);
-                grid.addOrganism(newX, newY, org);
+                grid.placeOrganism(newX, newY, org);
             }
 
             if (org instanceof IReproducible && org.isAlive()) {
@@ -74,7 +74,7 @@ public class SimulationEngine {
         }
 
         for (Organism offspring : newOffspring) {
-            grid.addOrganism(offspring.getX(), offspring.getY(), offspring);
+            grid.placeOrganism(offspring.getX(), offspring.getY(), offspring);
         }
 
         tick++;
@@ -132,7 +132,7 @@ public class SimulationEngine {
 
             int x = position[0];
             int y = position[1];
-            grid.addOrganism(x, y, organismFactory.create(x, y));
+            grid.placeOrganism(x, y, organismFactory.create(x, y));
         }
     }
 
@@ -217,7 +217,7 @@ public class SimulationEngine {
                 default -> throw new IllegalStateException("Unknown type: " + e.type());
             };
             org.setAge(e.age());
-            grid.addOrganism(e.x(), e.y(), org);
+            grid.placeOrganism(e.x(), e.y(), org);
         }
 
         this.tick = memento.tick;

@@ -1,6 +1,6 @@
 package main.java.model.organism;
 
-import main.java.model.grid.IGridReadable;
+import main.java.model.grid.IGridRead;
 
 public class Carnivore extends Animal {
 
@@ -36,7 +36,7 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    protected Organism findNearestTarget(IGridReadable grid) {
+    protected Organism findNearestTarget(IGridRead grid) {
         if(grid == null) return null;
 
         Organism nearestPrey = null;
@@ -58,7 +58,7 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public void eat(IGridReadable grid, Organism target) {
+    public void eat(IGridRead grid, Organism target) {
         if(target instanceof Herbivore) {
             super.eat(grid, target);
         }

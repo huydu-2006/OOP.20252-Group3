@@ -27,7 +27,7 @@ public class Cell {
         return this.organism;
     }
 
-    public boolean addOrganism(Organism organism) throws IllegalArgumentException {
+    public boolean placeOrganism(Organism organism) throws IllegalArgumentException {
         if (organism == null) {
             throw new IllegalArgumentException("Organism is null");
         }
