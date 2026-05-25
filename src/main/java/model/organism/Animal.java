@@ -1,10 +1,10 @@
 package main.java.model.organism;
 
-import main.java.model.grid.IGridReadable;
+import main.java.model.grid.IGridRead;
 
 public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid {
 
-    protected IGridReadable grid;
+    protected IGridRead grid;
     protected int speed;
     protected int viewRange;
     protected double reproductionEnergyThreshold;
@@ -20,17 +20,17 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         this.reproductionEnergyThreshold = config.getReproductionEnergyThreshold();
     }
     @Override
-    public void setGrid(IGridReadable grid) {
+    public void setGrid(IGridRead grid) {
         this.grid = grid;
     }
 
     @Override
     public abstract void update();
 
-    protected abstract Organism findNearestTarget(IGridReadable grid);
+    protected abstract Organism findNearestTarget(IGridRead grid);
 
     @Override
-    public final void move(IGridReadable grid)
+    public final void move(IGridRead grid)
     {
         // Wandering
         this.x += (int)(Math.random() * 3) - 1;
@@ -39,7 +39,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public final void move(IGridReadable grid, Organism target)
+    public final void move(IGridRead grid, Organism target)
     {
         // Seek target
         if(this.x < target.getX()) this.x += Math.min(speed, target.getX() - this.x);
@@ -52,7 +52,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public void eat(IGridReadable grid, Organism target)
+    public void eat(IGridRead grid, Organism target)
     {
         double energyGained = target.getEnergy() * this.energyEfficiency;
         this.setEnergy(this.getEnergy() + energyGained);

@@ -1,7 +1,7 @@
 package main.java.model.organism;
 
-import main.java.model.grid.IGridReadable;
+import main.java.model.grid.IGridRead;
 
 public interface ISetGrid {
-    void setGrid(IGridReadable grid);
+    void setGrid(IGridRead grid);
 }

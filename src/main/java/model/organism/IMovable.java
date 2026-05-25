@@ -1,8 +1,8 @@
 package main.java.model.organism;
 
-import main.java.model.grid.IGridReadable;
+import main.java.model.grid.IGridRead;
 
 public interface IMovable {
-    void move(IGridReadable grid);
-    void move(IGridReadable grid, Organism target);
+    void move(IGridRead grid);
+    void move(IGridRead grid, Organism target);
 }

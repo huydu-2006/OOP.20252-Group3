@@ -5,7 +5,7 @@ import java.util.List;
 import main.java.model.organism.ISetGrid;
 import main.java.model.organism.Organism;
 
-public class Grid implements IGridReadable {
+public class Grid implements IGridRead {
 
     private int width;
     private int height;
@@ -58,12 +58,12 @@ public class Grid implements IGridReadable {
         return List.copyOf(emptyNeighbors);
     }
 
-    public boolean addOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
+    public boolean placeOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
         if (!isValidPosition(x, y)) {
             throw new IllegalArgumentException("Invalid position arguments");
         }
         Cell cell = getCell(x, y);
-        boolean added = cell.addOrganism(organism);
+        boolean added = cell.placeOrganism(organism);
         if (added) {
             organisms.add(organism);
             if (organism instanceof ISetGrid) {
@@ -112,4 +112,19 @@ public class Grid implements IGridReadable {
     public boolean isValidPosition(int x, int y) {
         return x >= 0 && y >= 0 && x < height && y < width;
     }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Grid(").append(width).append("x").append(height).append(")\n");
+        for (int x = 0; x < height; x++) {
+            for (int y = 0; y < width; y++) {
+                Organism o = cells[x][y].getOrganisms();
+                sb.append('|').append(o == null ? '.' : o.getClass().getSimpleName().charAt(0));
+            }
+            sb.append("|\n");
+        }
+        return sb.toString();
+    }
+
 }

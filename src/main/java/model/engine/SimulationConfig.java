@@ -53,6 +53,7 @@ public class SimulationConfig implements IOrganismConfig{
         maxHistorySize = 100;
 
         // Constants from spec (same across scenarios)
+        movementSpeed               = 1;
         energyEfficiency            = 0.10;  // 10% Rule — spec-mandated
         energyDecayRate             = 0.05;  // 5% max-energy lost per tick
         reproductionEnergyThreshold = 0.70;  // 70% max-energy needed to breed
@@ -62,9 +63,12 @@ public class SimulationConfig implements IOrganismConfig{
         carnivoreMaxEnergy          = 150.0;
         carnivoreViewRange          = 5;
         herbivoreViewRange          = 3;
+        plantInitialEnergy          = 20.0;
         carnivoreInitialEnergy      = 80.0;
         herbivoreInitialEnergy      = 50.0;
-        plantInitialEnergy         = 20.0;
+        plantMaxAge                 = 200;
+        herbivoreMaxAge             = 100;
+        carnivoreMaxAge             = 80;
 
         switch (scenario) {
             case BALANCED:
@@ -74,7 +78,6 @@ public class SimulationConfig implements IOrganismConfig{
                 carnivoreBirthRate  = 0.10;
                 herbivoreDeathRate  = 0.05;
                 carnivoreDeathRate  = 0.03;
-                movementSpeed       = 1;
                 initialPlants       = 50;
                 initialHerbivores   = 20;
                 initialCarnivores   = 5;
@@ -87,7 +90,6 @@ public class SimulationConfig implements IOrganismConfig{
                 carnivoreBirthRate  = 0.20;
                 herbivoreDeathRate  = 0.02;
                 carnivoreDeathRate  = 0.01;
-                movementSpeed       = 1;
                 initialPlants       = 100;
                 initialHerbivores   = 50;
                 initialCarnivores   = 10;
@@ -100,10 +102,20 @@ public class SimulationConfig implements IOrganismConfig{
                 carnivoreBirthRate  = 0.02;
                 herbivoreDeathRate  = 0.20;
                 carnivoreDeathRate  = 0.15;
-                movementSpeed       = 1;
                 initialPlants       = 20;
                 initialHerbivores   = 10;
                 initialCarnivores   = 3;
+                break;
+            case MOCK:
+                gridHeight = 5;
+                gridWidth = 5;
+                initialPlants = 10;
+                initialHerbivores = 5;
+                initialCarnivores = 5;
+                herbivoreBirthRate  = 0.20;
+                carnivoreBirthRate  = 0.10;
+                herbivoreDeathRate  = 0.05;
+                carnivoreDeathRate  = 0.03;
                 break;
         }
     }
@@ -314,5 +326,4 @@ public class SimulationConfig implements IOrganismConfig{
         this.plantCapacityRatio = (double) max / totalCells;
         return true;
     }
-
 }

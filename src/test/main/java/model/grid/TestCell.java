@@ -8,7 +8,7 @@ public class TestCell {
         Cell b = new Cell(0, 1, TestIOrganismFactory.plantFactory.create(0, 1));
 //        Cell c = new Cell(0, 2, null);
         System.out.println(a.isEmpty() + " " + b.isEmpty());
-        System.out.println(b.addOrganism(TestIOrganismFactory.herbivoreFactory.create(0, 0)));
-        System.out.println(a.addOrganism(TestIOrganismFactory.herbivoreFactory.create(0, 1)));
+        System.out.println(b.placeOrganism(TestIOrganismFactory.herbivoreFactory.create(0, 0)));
+        System.out.println(a.placeOrganism(TestIOrganismFactory.herbivoreFactory.create(0, 1)));
     }
 }

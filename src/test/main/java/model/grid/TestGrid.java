@@ -15,7 +15,7 @@ public class TestGrid {
         Grid a = new Grid(height, width);
         for (int i = 0; i < height; i++) {
             for (int j = 0; j < width; j++) {
-                a.addOrganism(i, j, TestIOrganismFactory.plantFactory.create(i, j));
+                a.placeOrganism(i, j, TestIOrganismFactory.plantFactory.create(i, j));
             }
         }
 
@@ -26,6 +26,6 @@ public class TestGrid {
                 count++;
             }
         }
-        System.out.println(a.getHeight() * a.getWidth() + " " + count);
+        System.out.println(a);
     }
 }
