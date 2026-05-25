@@ -8,7 +8,7 @@ import main.java.model.organism.Herbivore;
 import main.java.model.organism.Organism;
 import main.java.model.organism.Plant;
 
-public class EnergyTracker implements Tracker {
+public class EnergyTracker {
     public static final int LEVEL_PLANT = 0;
     public static final int LEVEL_HERBIVORE = 1;
     public static final int LEVEL_CARNIVORE = 2;
@@ -29,7 +29,6 @@ public class EnergyTracker implements Tracker {
         this.totalCarnivoreEnergy = 0.0;
     }
 
-    @Override
     public void update(List<Organism> organisms) {
         double sumPlant = 0, sumHerb = 0, sumCarn = 0;
         for (Organism o : organisms) {
@@ -57,7 +56,7 @@ public class EnergyTracker implements Tracker {
         double source = getTotalEnergy(fromLevel);
         double target = getTotalEnergy(fromLevel + 1);
         if (source <= 0) return transferEfficiency;
-        return Math.min(target/source, 1.0);
+        return Math.min(target / source, 1.0);
     }
 
     public List<Double> getEnergyFlowLog() {
@@ -65,20 +64,20 @@ public class EnergyTracker implements Tracker {
     }
 
     public double calcEcosystemHealth() {
-        double devPlant = Math.abs(getTransferRate(LEVEL_PLANT) - transferEfficiency)/transferEfficiency;
-        double devHerb = Math.abs(getTransferRate(LEVEL_HERBIVORE) - transferEfficiency)/transferEfficiency;
+        double devPlant = Math.abs(getTransferRate(LEVEL_PLANT) - transferEfficiency) / transferEfficiency;
+        double devHerb = Math.abs(getTransferRate(LEVEL_HERBIVORE) - transferEfficiency) / transferEfficiency;
         return Math.max(0.0, 1.0 - (devPlant + devHerb) / 2.0);
     }
 
-    public double getTransferEfficiency() { 
-        return transferEfficiency; 
+    public double getTransferEfficiency() {
+        return transferEfficiency;
     }
 
     public void setTransferEfficiency(double v) {
         if (v <= 0 || v > 1) throw new IllegalArgumentException("must be in (0,1)");
         this.transferEfficiency = v;
     }
-    
+
     public void restoreState(List<Double> energyFlowLog, double totalPlantEnergy,
                               double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
         this.energyFlowLog.clear();
@@ -88,7 +87,6 @@ public class EnergyTracker implements Tracker {
         this.totalCarnivoreEnergy = totalCarnivoreEnergy;
     }
 
-    @Override
     public void reset() {
         totalPlantEnergy = totalHerbivoreEnergy = totalCarnivoreEnergy = 0.0;
         energyFlowLog.clear();
@@ -96,6 +94,7 @@ public class EnergyTracker implements Tracker {
 
     @Override
     public String toString() {
-        return String.format("EnergyTracker[plant=%.1f, herb=%.1f, carn=%.1f, health=%.2f]", totalPlantEnergy, totalHerbivoreEnergy, totalCarnivoreEnergy, calcEcosystemHealth());
+        return String.format("EnergyTracker[plant=%.1f, herb=%.1f, carn=%.1f, health=%.2f]",
+                totalPlantEnergy, totalHerbivoreEnergy, totalCarnivoreEnergy, calcEcosystemHealth());
     }
 }

@@ -7,14 +7,14 @@ import main.java.model.organism.Carnivore;
 import main.java.model.organism.Herbivore;
 import main.java.model.organism.Organism;
 import main.java.model.organism.Plant;
- 
-public class PopulationTracker implements Tracker {
+
+public class PopulationTracker {
     private final List<Integer> plantHistory;
     private final List<Integer> herbivoreHistory;
     private final List<Integer> carnivoreHistory;
     private final int maxHistorySize;
     private int currentTick;
-  
+
     public PopulationTracker(int maxHistorySize) {
         if (maxHistorySize < 1) throw new IllegalArgumentException("maxHistorySize must be >= 1");
         this.maxHistorySize = maxHistorySize;
@@ -23,8 +23,7 @@ public class PopulationTracker implements Tracker {
         this.carnivoreHistory = new ArrayList<>();
         this.currentTick = 0;
     }
- 
-    @Override
+
     public void update(List<Organism> organisms) {
         int countPlant = 0;
         int countHerbivore = 0;
@@ -40,15 +39,15 @@ public class PopulationTracker implements Tracker {
         addWithLimit(carnivoreHistory, countCarnivore);
         currentTick++;
     }
- 
+
     public List<Integer> getPlantHistory() {
         return Collections.unmodifiableList(plantHistory);
     }
- 
+
     public List<Integer> getHerbivoreHistory() {
         return Collections.unmodifiableList(herbivoreHistory);
     }
- 
+
     public List<Integer> getCarnivoreHistory() {
         return Collections.unmodifiableList(carnivoreHistory);
     }
@@ -58,11 +57,11 @@ public class PopulationTracker implements Tracker {
         if (history == null || history.isEmpty()) return 0;
         return history.get(history.size() - 1);
     }
- 
+
     public int getCurrentTick() {
         return currentTick;
     }
- 
+
     public void restoreState(List<Integer> plantHistory, List<Integer> herbivoreHistory,
                               List<Integer> carnivoreHistory, int currentTick) {
         this.plantHistory.clear();
@@ -74,19 +73,18 @@ public class PopulationTracker implements Tracker {
         this.currentTick = currentTick;
     }
 
-    @Override
     public void reset() {
         plantHistory.clear();
         herbivoreHistory.clear();
         carnivoreHistory.clear();
         currentTick = 0;
     }
-  
+
     private void addWithLimit(List<Integer> list, int value) {
         if (list.size() >= maxHistorySize) list.remove(0);
         list.add(value);
     }
- 
+
     private List<Integer> resolveHistory(String type) {
         if (type == null) return null;
         return switch (type.toLowerCase()) {
@@ -96,9 +94,10 @@ public class PopulationTracker implements Tracker {
             default -> null;
         };
     }
- 
+
     @Override
     public String toString() {
-        return String.format("PopulationTracker[tick=%d, plant=%d, herb=%d, carn=%d]", currentTick, getCurrentCount("plant"), getCurrentCount("herbivore"), getCurrentCount("carnivore"));
+        return String.format("PopulationTracker[tick=%d, plant=%d, herb=%d, carn=%d]",
+                currentTick, getCurrentCount("plant"), getCurrentCount("herbivore"), getCurrentCount("carnivore"));
     }
 }
