@@ -22,6 +22,11 @@ public class Herbivore extends Animal {
         this.age++;
         this.energy -= this.energyDecayRate * this.maxEnergy;
 
+        if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {
+            move(this.grid, this.parent);
+            return;
+        }
+
         Organism targetFood = findNearestTarget(this.grid);
 
         if (targetFood != null)
@@ -74,7 +79,9 @@ public class Herbivore extends Animal {
                 && Math.random() < this.birthRate)
         {
             this.energy -= this.maxEnergy * 0.3;
-            return new Herbivore(this.x + 1, this.y, config.getHerbivoreInitialEnergy(), this.config);
+            Herbivore offspring = new Herbivore(this.x + 1, this.y, config.getHerbivoreInitialEnergy(), this.config);
+            offspring.setParent(this);
+            return offspring;
         }
         return null;
     }

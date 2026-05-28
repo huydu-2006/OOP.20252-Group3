@@ -10,6 +10,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected double reproductionEnergyThreshold;
     protected double energyEfficiency;
     protected double energyDecayRate;
+    protected Animal parent;
 
     public Animal(int x, int y, double energy, IOrganismConfig config)
     {
@@ -19,6 +20,11 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         this.energyDecayRate = config.getEnergyDecayRate();
         this.reproductionEnergyThreshold = config.getReproductionEnergyThreshold();
     }
+
+    public void setParent(Animal parent) {
+        this.parent = parent;
+    }
+
     @Override
     public void setGrid(IGridRead grid) {
         this.grid = grid;

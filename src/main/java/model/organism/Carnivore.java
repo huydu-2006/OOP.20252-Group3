@@ -22,6 +22,11 @@ public class Carnivore extends Animal {
         this.age++;
         this.energy -= this.energyDecayRate * this.maxEnergy;
 
+        if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {
+            move(this.grid, this.parent);
+            return;
+        }
+
         Organism targetPrey = findNearestTarget(this.grid);
 
         if(targetPrey != null) {
@@ -70,7 +75,9 @@ public class Carnivore extends Animal {
                 && Math.random() < this.birthRate)
         {
             this.energy -= this.maxEnergy * 0.3;
-            return new Carnivore(this.x + 1, this.y, config.getCarnivoreInitialEnergy(), this.config);
+            Carnivore offspring = new Carnivore(this.x + 1, this.y, config.getCarnivoreInitialEnergy(), this.config);
+            offspring.setParent(this);
+            return offspring;
         }
         return null;
     }

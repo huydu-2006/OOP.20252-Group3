@@ -168,6 +168,11 @@ public class SimulationConfig implements IOrganismConfig{
         return movementSpeed;
     }
 
+    @Override
+    public int getOffspringFollowAge() {
+        return offspringFollowAge;
+    }
+
     public int getInitialPlants() {
         return initialPlants;
     }
