@@ -1,12 +1,14 @@
 package main.java.view.simulation;
 
+import main.java.model.grid.Grid;
+import main.java.model.organism.Carnivore;
+import main.java.model.organism.Herbivore;
+import main.java.model.organism.Organism;
+import main.java.model.organism.Plant;
 import main.java.view.config.SimulationConfig;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class GridView extends JPanel {
 
@@ -22,7 +24,6 @@ public class GridView extends JPanel {
         setBorder(BorderFactory.createTitledBorder("Simulation Grid"));
 
         initCells();
-        loadInitialOrganisms(config);
     }
 
     private void initCells() {
@@ -35,45 +36,49 @@ public class GridView extends JPanel {
         }
     }
 
-    private void loadInitialOrganisms(SimulationConfig config) {
-        List<Point> positions = createShuffledPositions();
+    public void renderGrid(Grid grid) {
+        clearCells();
 
-        int index = 0;
-        index = placeOrganisms(positions, index, config.getPlantCount(), new PlantRenderer());
-        index = placeOrganisms(positions, index, config.getHerbivoreCount(), new HerbivoreRenderer());
-        placeOrganisms(positions, index, config.getCarnivoreCount(), new CarnivoreRenderer());
+        for (Organism organism : grid.getOrganisms()) {
+            int row = organism.getX();
+            int col = organism.getY();
+
+            if (!isInsideView(row, col) || !organism.isAlive()) {
+                continue;
+            }
+
+            cells[row][col].setRenderer(createRenderer(organism));
+        }
+
+        revalidate();
+        repaint();
     }
 
-    private List<Point> createShuffledPositions() {
-        List<Point> positions = new ArrayList<>();
-
+    private void clearCells() {
         for (int row = 0; row < gridSize; row++) {
             for (int col = 0; col < gridSize; col++) {
-                positions.add(new Point(row, col));
+                cells[row][col].clear();
             }
         }
-
-        Collections.shuffle(positions);
-        return positions;
     }
 
-    private int placeOrganisms(
-            List<Point> positions,
-            int startIndex,
-            int count,
-            OrganismRenderer renderer
-    ) {
-        int placed = 0;
-        int index = startIndex;
+    private boolean isInsideView(int row, int col) {
+        return row >= 0 && col >= 0 && row < gridSize && col < gridSize;
+    }
 
-        while (placed < count && index < positions.size()) {
-            Point position = positions.get(index);
-            cells[position.x][position.y].setRenderer(renderer);
-
-            placed++;
-            index++;
+    private OrganismRenderer createRenderer(Organism organism) {
+        if (organism instanceof Plant) {
+            return new PlantRenderer();
         }
 
-        return index;
+        if (organism instanceof Herbivore) {
+            return new HerbivoreRenderer();
+        }
+
+        if (organism instanceof Carnivore) {
+            return new CarnivoreRenderer();
+        }
+
+        return null;
     }
 }
