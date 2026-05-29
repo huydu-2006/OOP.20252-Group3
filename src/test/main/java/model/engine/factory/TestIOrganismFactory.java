@@ -1,7 +1,7 @@
 package test.main.java.model.engine.factory;
 
-import main.java.model.engine.IOrganismFactory;
 import main.java.model.engine.SimulationConfig;
+import main.java.model.engine.factory.IOrganismFactory;
 import main.java.model.organism.Carnivore;
 import main.java.model.organism.Herbivore;
 import main.java.model.organism.Organism;

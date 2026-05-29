@@ -1,6 +1,7 @@
 package main.java.model.engine;
 
 import java.util.*;
+import main.java.model.engine.factory.IOrganismFactory;
 import main.java.model.grid.Grid;
 import main.java.model.organism.Carnivore;
 import main.java.model.organism.Herbivore;
@@ -20,6 +21,7 @@ public class SimulationEngine {
     private Random random;
     private int ticksSinceLastPlantSpawn;
     private Caretaker caretaker;
+    public IOrganismFactory plantFactory, herbivoreFactory, carnivoreFactory;
 
     public SimulationEngine(SimulationConfig config) {
         this.config = config;
@@ -30,6 +32,9 @@ public class SimulationEngine {
         this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
         this.random = new Random();
         this.ticksSinceLastPlantSpawn = 0;
+        plantFactory = (x, y) -> new Plant(x, y, config.getPlantInitialEnergy(), config);
+        herbivoreFactory = (x, y) -> new Herbivore(x, y, config.getHerbivoreInitialEnergy(), config);
+        carnivoreFactory = (x, y) -> new Carnivore(x, y, config.getCarnivoreInitialEnergy(), config);
         spawnInitialOrganisms();
         this.caretaker = new Caretaker(config.getMaxHistorySize());
         caretaker.push(createMemento());
@@ -125,7 +130,7 @@ public class SimulationEngine {
 
     private void spawnOrganisms(int count, IOrganismFactory organismFactory) {
         for (int i = 0; i < count; i++) {
-            int[] position = findRandomEmptyPosition();
+            int[] position = grid.findRandomEmptyPosition();
             if (position == null) {
                 continue;
             }
@@ -137,12 +142,9 @@ public class SimulationEngine {
     }
 
     public void spawnInitialOrganisms() {
-        spawnOrganisms(config.getInitialPlants(),
-                (int x, int y) -> new Plant(x, y, config.getPlantInitialEnergy(), this.config));
-        spawnOrganisms(config.getInitialHerbivores(),
-                (int x, int y) -> new Herbivore(x, y, config.getHerbivoreInitialEnergy(), this.config));
-        spawnOrganisms(config.getInitialCarnivores(),
-                (int x, int y) -> new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config));
+        spawnOrganisms(config.getInitialPlants(), plantFactory);
+        spawnOrganisms(config.getInitialHerbivores(), herbivoreFactory);
+        spawnOrganisms(config.getInitialCarnivores(), carnivoreFactory);
     }
 
     private void spawnPlants() {
@@ -264,20 +266,6 @@ public class SimulationEngine {
             this.totalHerbivoreEnergy = totalHerbivoreEnergy;
             this.totalCarnivoreEnergy = totalCarnivoreEnergy;
         }
-    }
-
-    public int[] findRandomEmptyPosition() {
-        int width = config.getGridWidth();
-        int height = config.getGridHeight();
-
-        for (int attempts = 0; attempts < 100; attempts++) {
-            int x = random.nextInt(height);
-            int y = random.nextInt(width);
-            if (grid.isEmpty(x, y)) {
-                return new int[] {x, y};
-            }
-        }
-        return null;
     }
 
     public Grid getGrid() {

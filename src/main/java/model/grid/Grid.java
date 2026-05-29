@@ -2,6 +2,7 @@ package main.java.model.grid;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import main.java.model.organism.ISetGrid;
 import main.java.model.organism.Organism;
 
@@ -97,11 +98,13 @@ public class Grid implements IGridRead {
         return cells[x][y].isEmpty();
     }
 
-    public int getWidth() {
+    @Override
+    public int getGridWidth() {
         return this.width;
     }
 
-    public int getHeight() {
+    @Override
+    public int getGridHeight() {
         return this.height;
     }
 
@@ -127,4 +130,18 @@ public class Grid implements IGridRead {
         return sb.toString();
     }
 
+    @Override
+    public int[] findRandomEmptyPosition() {
+        int width  = getGridWidth();
+        int height = getGridHeight();
+        Random random = new Random();
+        for (int attempts = 0; attempts < 100; attempts++) {
+            int x = random.nextInt(height);
+            int y = random.nextInt(width);
+            if (isEmpty(x, y)) {
+                return new int[] {x, y};
+            }
+        }
+        return null;
+    }
 }
