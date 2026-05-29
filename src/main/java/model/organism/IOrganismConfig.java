@@ -26,5 +26,5 @@ public interface IOrganismConfig {
     public double getReproductionEnergyThreshold();
     public int getMovementSpeed();
     
-    
+    public int getOffspringFollowAge();
 }
