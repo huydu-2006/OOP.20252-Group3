@@ -16,33 +16,6 @@ public class Herbivore extends Animal {
     }
 
     @Override
-    public void update()
-    {
-        if(!isAlive()) return;
-        this.age++;
-        this.energy -= this.energyDecayRate * this.maxEnergy;
-
-        if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {
-            move(this.grid, this.parent);
-            return;
-        }
-
-        Organism targetFood = findNearestTarget(this.grid);
-
-        if (targetFood != null)
-        {
-            if(this.x == targetFood.getX() && this.y == targetFood.getY())
-            {
-                eat(this.grid, targetFood);
-            } else {
-                move(this.grid, targetFood);
-            }
-        } else {
-            move(this.grid);
-        }
-    }
-
-    @Override
     protected Organism findNearestTarget(IGridRead grid)
     {
         if(grid == null) return null;
@@ -75,11 +48,16 @@ public class Herbivore extends Animal {
     @Override
     public Herbivore reproduce()
     {
-        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && Math.random() < this.birthRate)
+        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.birthRate)
         {
+            if (this.grid == null) return null;
+            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
+            if (emptyNeighbors.isEmpty()) return null;
+
+            var targetCell = emptyNeighbors.get((int) (Math.random() * emptyNeighbors.size()));
+
             this.energy -= this.maxEnergy * 0.3;
-            Herbivore offspring = new Herbivore(this.x + 1, this.y, config.getHerbivoreInitialEnergy(), this.config);
+            Herbivore offspring = new Herbivore(targetCell.getX(), targetCell.getY(), config.getHerbivoreInitialEnergy(), this.config);
             offspring.setParent(this);
             return offspring;
         }
