@@ -2,6 +2,7 @@ package main.java.controller;
 
 import java.util.List;
 
+import javax.swing.JOptionPane;
 import javax.swing.Timer;
 
 import main.java.model.organism.Carnivore;
@@ -76,6 +77,32 @@ public class Controller {
         view.getControlPanel().setOnStep(() -> {
             if (!engine.isRunning()) {
                 stepSimulation();
+            }
+        });
+
+        view.getControlPanel().setOnUndo(() -> {
+            if (engine.undo()) {
+                refreshView();
+            } else {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Cannot undo any further.",
+                        "Undo",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+            }
+        });
+
+        view.getControlPanel().setOnRedo(() -> {
+            if (engine.redo()) {
+                refreshView();
+            } else {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Cannot redo any further.",
+                        "Redo",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
             }
         });
 

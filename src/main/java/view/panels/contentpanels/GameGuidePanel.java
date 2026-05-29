@@ -16,6 +16,10 @@ public class GameGuidePanel extends ScrollableContentPanel {
         controlsCard.addItem(new InfoItemPanel("Start", "Begins continuous ecosystem simulation updates.", new Color(33, 150, 243)));
         controlsCard.addItem(new InfoItemPanel("Pause", "Temporarily freezes all simulation activity.", new Color(33, 150, 243)));
         controlsCard.addItem(new InfoItemPanel("Step", "Advances the ecosystem one simulation tick at a time.", new Color(33, 150, 243)));
+        controlsCard.addItem(new InfoItemPanel("Undo", "Returns the ecosystem to the previous saved simulation state.", new Color(33, 150, 243)));
+        controlsCard.addItem(new InfoItemPanel("Redo", "Restores the next simulation state after an undo action.", new Color(33, 150, 243)));
+        controlsCard.addItem(new InfoItemPanel("Reset", "Clears the current run and starts the ecosystem again from the initial state.", new Color(33, 150, 243)));
+        controlsCard.addItem(new InfoItemPanel("Back", "Leaves the simulation screen and returns to the previous menu.", new Color(33, 150, 243)));
 
         InfoCardPanel survivalCard = new InfoCardPanel("SURVIVAL RULES", new Color(255, 87, 34));
         survivalCard.addItem(new InfoItemPanel("Energy Consumption", "All organisms lose energy as time passes.", new Color(255, 87, 34)));
