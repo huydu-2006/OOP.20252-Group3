@@ -2,7 +2,6 @@ package main.java.view.screens;
 
 import main.java.view.MainApp;
 import main.java.view.config.SimulationConfig;
-import main.java.view.interfaces.SimulationObserver;
 import main.java.view.panels.simulationpanels.ControlPanel;
 import main.java.view.panels.simulationpanels.RuntimeSettingsPanel;
 import main.java.view.panels.simulationpanels.StatsPanel;
@@ -25,19 +24,16 @@ public class SimulationScreen extends BaseScreen {
         this.config = config;
         initComponents();
         initLayout();
-        
-        //initActions();
-        //loadInitialStats();
-        
+
         new main.java.controller.Controller(this, config);
     }
 
     @Override
     protected void initComponents() {
-        gridView             = new GridView(config);
-        controlPanel         = new ControlPanel();
+        gridView = new GridView(config);
+        controlPanel = new ControlPanel();
         runtimeSettingsPanel = new RuntimeSettingsPanel();
-        statsPanel           = new StatsPanel();
+        statsPanel = new StatsPanel();
     }
 
     @Override
@@ -62,33 +58,25 @@ public class SimulationScreen extends BaseScreen {
 
     @Override
     protected void initActions() {
-        controlPanel.setOnStart(() -> JOptionPane.showMessageDialog(this, "Simulation Started"));
-        controlPanel.setOnPause(() -> JOptionPane.showMessageDialog(this, "Simulation Paused"));
-        controlPanel.setOnStep(()  -> JOptionPane.showMessageDialog(this, "Next Simulation Step"));
-        controlPanel.setOnReset(() -> JOptionPane.showMessageDialog(this, "Simulation Reset"));
-        controlPanel.setOnBack(()  -> navigateBack());
     }
 
-    private void loadInitialStats() {
-        // Use StatsPanel as a SimulationObserver - interface polymorphism
-        SimulationObserver observer = statsPanel;
-        observer.onStatsUpdated(
-                config.getPlantCount(),
-                config.getHerbivoreCount(),
-                config.getCarnivoreCount(),
-                0
-        );
+    public void goBack() {
+        navigateBack();
     }
 
-    public ControlPanel getControlPanel(){
+    public GridView getGridView() {
+        return gridView;
+    }
+
+    public ControlPanel getControlPanel() {
         return controlPanel;
     }
 
-    public StatsPanel getStatsPanel(){
+    public StatsPanel getStatsPanel() {
         return statsPanel;
     }
 
-    public RuntimeSettingsPanel getRuntimeSettingsPanel(){
+    public RuntimeSettingsPanel getRuntimeSettingsPanel() {
         return runtimeSettingsPanel;
     }
 }
