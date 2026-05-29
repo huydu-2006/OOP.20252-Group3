@@ -31,28 +31,66 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public abstract void update();
+    public void update() {
+        if (!isAlive()) return;
+
+        this.age++;
+        this.energy -= this.energyDecayRate * this.maxEnergy;
+
+        // Parent-following behavior
+        if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {
+            move(this.grid, this.parent);
+            return;
+        }
+
+        Organism target = findNearestTarget(this.grid);
+
+        if (target != null) {
+            if (this.x == target.getX() && this.y == target.getY()) {
+                eat(this.grid, target);
+            } else {
+                move(this.grid, target);
+            }
+        } else {
+            move(this.grid);
+        }
+    }
 
     protected abstract Organism findNearestTarget(IGridRead grid);
 
     @Override
     public final void move(IGridRead grid)
     {
+        if (grid == null) return;
         // Wandering
-        this.x += (int)(Math.random() * 3) - 1;
-        this.y += (int)(Math.random() * 3) - 1;
+        int newX = this.x + (int)(Math.random() * 3) - 1;
+        int newY = this.y + (int)(Math.random() * 3) - 1;
+        
+        if (grid.isValidPosition(newX, newY)) {
+            this.x = newX;
+            this.y = newY;
+        }
         this.energy -= this.energyDecayRate * this.maxEnergy;
     }
 
     @Override
     public final void move(IGridRead grid, Organism target)
     {
+        if (grid == null || target == null) return;
         // Seek target
-        if(this.x < target.getX()) this.x += Math.min(speed, target.getX() - this.x);
-        else if (this.x > target.getX()) this.x -= Math.min(speed, this.x - target.getX());
+        int nextX = this.x;
+        int nextY = this.y;
 
-        if(this.y < target.getY()) this.y += Math.min(speed, target.getY() - this.y);
-        else if (this.y > target.getY()) this.y -= Math.min(speed, this.y - target.getY());
+        if (this.x < target.getX()) nextX += Math.min(speed, target.getX() - this.x);
+        else if (this.x > target.getX()) nextX -= Math.min(speed, this.x - target.getX());
+
+        if (this.y < target.getY()) nextY += Math.min(speed, target.getY() - this.y);
+        else if (this.y > target.getY()) nextY -= Math.min(speed, this.y - target.getY());
+
+        if (grid.isValidPosition(nextX, nextY)) {
+            this.x = nextX;
+            this.y = nextY;
+        }
 
         this.energy -= this.energyDecayRate * this.maxEnergy;
     }
