@@ -1,6 +1,6 @@
 package main.java.view.screens;
 
-import main.java.view.MainApp;
+import main.java.MainApp;
 import main.java.view.panels.contentpanels.GameGuidePanel;
 import main.java.view.panels.contentpanels.SetupGuidePanel;
 

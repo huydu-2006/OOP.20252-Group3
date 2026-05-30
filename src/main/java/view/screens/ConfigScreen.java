@@ -1,6 +1,6 @@
 package main.java.view.screens;
 
-import main.java.view.MainApp;
+import main.java.MainApp;
 import main.java.view.config.SimulationConfig;
 import main.java.view.interfaces.Configurable;
 import main.java.view.interfaces.Validatable;
