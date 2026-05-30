@@ -1,4 +1,4 @@
-package main.java.view;
+package main.java;
 
 import main.java.view.screens.BaseScreen;
 import main.java.view.screens.MainMenuScreen;
