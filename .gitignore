@@ -34,3 +34,6 @@ cmake-build-*/
 Thumbs.db
 *.asta.lock
 *.png.bak
+
+!lib/
+!lib/*.jar

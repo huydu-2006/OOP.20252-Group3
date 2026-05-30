@@ -16,26 +16,6 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public void update() {
-        if(!isAlive()) return;
-
-        this.age++;
-        this.energy -= this.energyDecayRate * this.maxEnergy;
-
-        Organism targetPrey = findNearestTarget(this.grid);
-
-        if(targetPrey != null) {
-            if(this.x == targetPrey.getX() && this.y == targetPrey.getY()) {
-                eat(this.grid, targetPrey);
-            } else {
-                move(this.grid, targetPrey);
-            }
-        } else {
-            move(this.grid);
-        }
-    }
-
-    @Override
     protected Organism findNearestTarget(IGridRead grid) {
         if(grid == null) return null;
 
@@ -65,12 +45,19 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public Organism reproduce() {
-        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && Math.random() < this.birthRate)
+    public Carnivore reproduce() {
+        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.birthRate)
         {
+            if (this.grid == null) return null;
+            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
+            if (emptyNeighbors.isEmpty()) return null;
+
+            var targetCell = emptyNeighbors.get((int) (Math.random() * emptyNeighbors.size()));
+            
             this.energy -= this.maxEnergy * 0.3;
-            return new Carnivore(this.x + 1, this.y, config.getCarnivoreInitialEnergy(), this.config);
+            Carnivore offspring = new Carnivore(targetCell.getX(), targetCell.getY(), config.getCarnivoreInitialEnergy(), this.config);
+            offspring.setParent(this);
+            return offspring;
         }
         return null;
     }

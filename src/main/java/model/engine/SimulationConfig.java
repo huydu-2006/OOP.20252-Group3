@@ -33,6 +33,7 @@ public class SimulationConfig implements IOrganismConfig{
 
     private double reproductionEnergyThreshold;
     private int movementSpeed;
+    private int offspringFollowAge;
     
     private double plantCapacityRatio = 0.40;
     private int plantSpawnInterval = 5;
@@ -69,6 +70,7 @@ public class SimulationConfig implements IOrganismConfig{
         plantMaxAge                 = 200;
         herbivoreMaxAge             = 100;
         carnivoreMaxAge             = 80;
+        offspringFollowAge          = 5;
 
         switch (scenario) {
             case BALANCED:
@@ -166,6 +168,11 @@ public class SimulationConfig implements IOrganismConfig{
     @Override
     public int getMovementSpeed() {
         return movementSpeed;
+    }
+
+    @Override
+    public int getOffspringFollowAge() {
+        return offspringFollowAge;
     }
 
     public int getInitialPlants() {
