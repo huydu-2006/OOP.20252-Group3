@@ -271,4 +271,12 @@ public class SimulationEngine {
     public Grid getGrid() {
         return grid;
     }
+
+    public PopulationTracker getPopulationTracker() {
+        return populationTracker;
+    }
+
+    public EnergyTracker getEnergyTracker() {
+        return  energyTracker;
+    }
 }
