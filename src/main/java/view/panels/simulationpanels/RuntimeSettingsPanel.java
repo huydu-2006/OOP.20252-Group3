@@ -273,8 +273,4 @@ public class RuntimeSettingsPanel extends JPanel {
         return birthRateSlider.getValue() / 100.0;
     }
 
-    public double getDeathRate() {
-
-        return deathRateSlider.getValue() / 100.0;
-    }
 }
