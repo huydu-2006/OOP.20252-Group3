@@ -132,13 +132,10 @@ public class Controller {
         timer.setDelay(delay);
 
         double birthMult = view.getRuntimeSettingsPanel().getBirthRate();
-        double deathMult = view.getRuntimeSettingsPanel().getDeathRate();
 
         modelConfig.setHerbivoreBirthRate(baseHerbBirth * birthMult);
-        modelConfig.setHerbivoreDeathRate(baseHerbDeath * deathMult);
 
         modelConfig.setCarnivoreBirthRate(baseCarnBirth * birthMult);
-        modelConfig.setCarnivoreDeathRate(baseCarnDeath * deathMult);
     }
 
     private void refreshView() {
