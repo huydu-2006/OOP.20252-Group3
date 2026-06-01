@@ -1,30 +1,31 @@
 package main.java.model.organism;
 
 public interface IOrganismConfig {
-    public double getEnergyEfficiency();
-    public double getEnergyDecayRate();
+    double getEnergyEfficiency();
+    double getEnergyDecayRate();
 
-    public double getPlantPhotosynthesisRate();
-    public double getPlantMaxEnergy();
-    public double getPlantInitialEnergy();
-    public int getPlantMaxAge();
+    double getPlantPhotosynthesisRate();
+    double getPlantMaxEnergy();
+    double getPlantInitialEnergy();
 
-    public double getHerbivoreBirthRate();
-    public double getHerbivoreDeathRate();
-    public double getHerbivoreMaxEnergy();
-    public int getHerbivoreViewRange();
-    public double getHerbivoreInitialEnergy();
-    public int getHerbivoreMaxAge();
+    double getHerbivoreBirthRate();
+    double getHerbivoreDeathRate();
+    double getHerbivoreMaxEnergy();
+    int getHerbivoreViewRange();
+    double getHerbivoreInitialEnergy();
+    double getHerbivoreReproductionEnergyThreshold();
+    double getHerbivoreEnergyEfficiency();
 
-    public double getCarnivoreBirthRate();
-    public double getCarnivoreDeathRate();
-    public double getCarnivoreMaxEnergy();
-    public int getCarnivoreViewRange();
-    public double getCarnivoreInitialEnergy();
-    public int getCarnivoreMaxAge();
+    double getCarnivoreBirthRate();
+    double getCarnivoreDeathRate();
+    double getCarnivoreMaxEnergy();
+    int getCarnivoreViewRange();
+    double getCarnivoreInitialEnergy();
+    int getCarnivoreMaxAge();
+    double getCarnivoreReproductionEnergyThreshold();
+    double getCarnivoreEnergyEfficiency();
 
-    public double getReproductionEnergyThreshold();
-    public int getMovementSpeed();
+    int getMovementSpeed();
     
-    public int getOffspringFollowAge();
+    int getOffspringFollowAge();
 }

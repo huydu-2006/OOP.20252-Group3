@@ -1,7 +1,6 @@
 package test.main.java.model.organism;
 
 import main.java.model.organism.*;
-import main.java.model.grid.Grid;
 import test.main.java.model.engine.TestSimulationConfig;
 
 public class TestAnimalBehavior {
@@ -33,7 +32,7 @@ public class TestAnimalBehavior {
         Plant p = new Plant(0, 0, 20, config);
         
         double initialEnergy = h.getEnergy();
-        h.eat(null, p);
+        h.eat(p);
         
         if (h.getEnergy() > initialEnergy && !p.isAlive()) {
             System.out.println("PASSED");
@@ -49,7 +48,7 @@ public class TestAnimalBehavior {
         Herbivore h = new Herbivore(0, 0, 50, config);
         
         double initialEnergy = c.getEnergy();
-        c.eat(null, h);
+        c.eat(h);
         
         if (c.getEnergy() > initialEnergy && !h.isAlive()) {
             System.out.println("PASSED");

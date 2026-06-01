@@ -1,11 +1,8 @@
 package main.java.model.organism;
 
-import main.java.model.grid.IGridRead;
-
 public class Carnivore extends Animal {
 
     private double birthRate;
-    private double deathRate;
 
     public Carnivore(int x, int y, double energy, IOrganismConfig config) {
         super(x, y, energy, config);
@@ -13,10 +10,13 @@ public class Carnivore extends Animal {
         this.birthRate = config.getCarnivoreBirthRate();
         this.deathRate = config.getCarnivoreDeathRate();
         this.maxEnergy = config.getCarnivoreMaxEnergy();
+        this.maxAge = config.getCarnivoreMaxAge();
+        this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
+        this.energyEfficiency = config.getCarnivoreEnergyEfficiency();
     }
 
     @Override
-    protected Organism findNearestTarget(IGridRead grid) {
+    protected Organism findNearestTarget() {
         if(grid == null) return null;
 
         Organism nearestPrey = null;
@@ -38,9 +38,9 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public void eat(IGridRead grid, Organism target) {
+    public void eat(Organism target) {
         if(target instanceof Herbivore) {
-            super.eat(grid, target);
+            super.eat(target);
         }
     }
 
