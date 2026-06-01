@@ -95,6 +95,7 @@ public class SimulationEngine {
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
         caretaker.push(createMemento());
+        System.out.println(energyTracker.getTransferRate(EnergyTracker.LEVEL_PLANT) + " " + energyTracker.getTransferRate(EnergyTracker.LEVEL_HERBIVORE) + " " + energyTracker.calcEcosystemHealth());
         return true;
     }
 

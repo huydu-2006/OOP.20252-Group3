@@ -48,7 +48,8 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
                 eat(target);
                 // Set the new position of predator since in the SimulationEngine,
                 // each update() call, engine will check the validation of this action.
-                // If not (most is valid), engine will set it back to the old position.
+                // If not (most is valid, unless for child chasing their parent),
+                // engine will set it back to the old position.
                 // If valid, engine will clear cell of predator and prey, then place
                 // predator in to prey's cell
                 setPosition(target.getX(), target.getY());

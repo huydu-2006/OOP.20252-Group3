@@ -58,9 +58,9 @@ public class SimulationConfig implements IOrganismConfig {
         movementSpeed = 1;
         plantCapacityRatio = 0.10;
         plantSpawnInterval = 5;
-        herbivoreEnergyEfficiency = 0.55;
-        carnivoreEnergyEfficiency = 0.35;
-        energyDecayRate = 0.01;
+        herbivoreEnergyEfficiency = 0.06;
+        carnivoreEnergyEfficiency = 0.08;
+        energyDecayRate = 0.003;
 
         plantPhotosynthesisRate = 5.0;
         plantCapacityRatio = 0.40;
