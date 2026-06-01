@@ -2,17 +2,23 @@ package main.java.model.organism;
 
 public class Carnivore extends Animal {
 
-    private double birthRate;
+    private int maxAge;
 
     public Carnivore(int x, int y, double energy, IOrganismConfig config) {
         super(x, y, energy, config);
         this.viewRange = config.getCarnivoreViewRange();
-        this.birthRate = config.getCarnivoreBirthRate();
-        this.deathRate = config.getCarnivoreDeathRate();
         this.maxEnergy = config.getCarnivoreMaxEnergy();
         this.maxAge = config.getCarnivoreMaxAge();
         this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
         this.energyEfficiency = config.getCarnivoreEnergyEfficiency();
+    }
+
+    @Override
+    public void update() {
+        if (this.age >= this.maxAge && Math.random() < this.config.getCarnivoreDeathRate()) {
+            die();
+        }
+        super.update();
     }
 
     @Override
@@ -46,7 +52,7 @@ public class Carnivore extends Animal {
 
     @Override
     public Carnivore reproduce() {
-        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.birthRate)
+        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.config.getCarnivoreBirthRate())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);

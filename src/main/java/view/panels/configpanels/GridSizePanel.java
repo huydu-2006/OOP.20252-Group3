@@ -19,7 +19,7 @@ public class GridSizePanel extends JPanel {
 
         label.setForeground(Color.WHITE);
 
-        gridSizeField = new JTextField("20");
+        gridSizeField = new JTextField("40");
 
         styleTextField(gridSizeField);
 
