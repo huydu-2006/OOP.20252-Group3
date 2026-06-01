@@ -42,7 +42,7 @@ public abstract class Organism {
     }
 
     public boolean isAlive(){
-        return !this.isDie || this.energy > 0;
+        return !this.isDie && this.energy > 0;
     }
 
     public int getX(){

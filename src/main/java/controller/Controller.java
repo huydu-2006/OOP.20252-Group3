@@ -134,7 +134,6 @@ public class Controller {
         double birthMult = view.getRuntimeSettingsPanel().getBirthRate();
 
         modelConfig.setHerbivoreBirthRate(baseHerbBirth * birthMult);
-
         modelConfig.setCarnivoreBirthRate(baseCarnBirth * birthMult);
     }
 

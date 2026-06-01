@@ -2,12 +2,9 @@ package main.java.model.organism;
 
 public class Herbivore extends Animal {
 
-    private double birthRate;
     public Herbivore(int x, int y, double energy, IOrganismConfig config) {
         super(x, y, energy, config);
         this.viewRange = config.getHerbivoreViewRange();
-        this.birthRate = config.getHerbivoreBirthRate();
-        this.deathRate = config.getHerbivoreDeathRate();
         this.maxEnergy = config.getHerbivoreMaxEnergy();
         this.reproductionEnergyThreshold = config.getHerbivoreReproductionEnergyThreshold();
         this.energyEfficiency = config.getHerbivoreEnergyEfficiency();
@@ -46,7 +43,7 @@ public class Herbivore extends Animal {
     @Override
     public Herbivore reproduce()
     {
-        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.birthRate)
+        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.config.getHerbivoreBirthRate())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
@@ -57,7 +54,6 @@ public class Herbivore extends Animal {
             this.energy -= this.maxEnergy * 0.3;
             Herbivore offspring = new Herbivore(targetCell.getX(), targetCell.getY(), config.getHerbivoreInitialEnergy(), this.config);
             offspring.setParent(this);
-            System.out.println("Reproduce");
             return offspring;
         }
         return null;

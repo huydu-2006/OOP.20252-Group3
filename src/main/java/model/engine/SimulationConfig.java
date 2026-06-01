@@ -52,44 +52,45 @@ public class SimulationConfig implements IOrganismConfig {
     private void applyScenarioDefaults(ScenarioType scenario) {
         gridWidth = 40;
         gridHeight = 40;
-        maxHistorySize = 100;
+        maxHistorySize = 1000;
         energyEfficiency = 0.1;
 
         movementSpeed = 1;
         plantCapacityRatio = 0.10;
         plantSpawnInterval = 5;
-        herbivoreEnergyEfficiency = 0.08;
-        carnivoreEnergyEfficiency = 0.12;
-        energyDecayRate = 0.05;
+        herbivoreEnergyEfficiency = 0.55;
+        carnivoreEnergyEfficiency = 0.35;
+        energyDecayRate = 0.01;
 
         plantPhotosynthesisRate = 5.0;
         plantCapacityRatio = 0.40;
-        plantsPerSpawn = (int) (0.1 * getMaxPlants());
         plantMaxEnergy = 50.0;
         herbivoreMaxEnergy = 100.0;
         carnivoreMaxEnergy = 150.0;
 
+        herbivoreViewRange = 5;
         carnivoreViewRange = 5;
-        herbivoreViewRange = 3;
 
-        plantInitialEnergy = 20.0;
-        herbivoreInitialEnergy = 50.0;
-        carnivoreInitialEnergy = 80.0;
+        plantInitialEnergy = 0.5 * plantMaxEnergy;
+        herbivoreInitialEnergy = 0.5 * herbivoreMaxEnergy;
+        carnivoreInitialEnergy = 0.25 * carnivoreMaxEnergy;
 
         carnivoreMaxAge = 500;
         offspringFollowAge = 5;
 
         herbivoreReproductionEnergyThreshold = 0.5;
-        carnivoreReproductionEnergyThreshold = 0.6;
+        carnivoreReproductionEnergyThreshold = 0.75;
         switch (scenario) {
             case BALANCED:
-                herbivoreBirthRate = 0.50;
-                carnivoreBirthRate = 0.50;
-                herbivoreDeathRate = 0.05;
+                herbivoreBirthRate = 0.30;
+                carnivoreBirthRate = 0.04;
+                herbivoreDeathRate = 0.005;
                 carnivoreDeathRate = 0.03;
-                initialPlants = 50;
-                initialHerbivores = 20;
-                initialCarnivores = 5;
+                initialPlants = 120;
+                initialHerbivores = 30;
+                initialCarnivores = 4;
+                plantCapacityRatio = 0.20;
+                plantsPerSpawn = (int) (0.05 * getMaxPlants());
                 break;
 
             case OVERPOPULATION:
@@ -100,6 +101,8 @@ public class SimulationConfig implements IOrganismConfig {
                 initialPlants = 100;
                 initialHerbivores = 50;
                 initialCarnivores = 10;
+                plantCapacityRatio = 0.4;
+                plantsPerSpawn = (int) (0.05 * getMaxPlants());
                 break;
 
             case EXTINCTION:
@@ -110,6 +113,8 @@ public class SimulationConfig implements IOrganismConfig {
                 initialPlants = 20;
                 initialHerbivores = 10;
                 initialCarnivores = 3;
+                plantCapacityRatio = 0.1;
+                plantsPerSpawn = (int) (0.05 * getMaxPlants());
                 break;
             case USER_CHOICE:
 
@@ -265,6 +270,7 @@ public class SimulationConfig implements IOrganismConfig {
     public double getCarnivoreEnergyEfficiency() {
         return carnivoreEnergyEfficiency;
     }
+
     // Runtime-adjustable setters
     // Each validates its range and returns false so the UI can react.
     public boolean setMovementSpeed(int speed) {

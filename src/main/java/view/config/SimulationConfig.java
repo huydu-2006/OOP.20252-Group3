@@ -17,7 +17,7 @@ public class SimulationConfig {
     public SimulationConfig() {
 
         // Default values
-        gridSize = 20;
+        gridSize = 40;
 
         plantCount = 50;
         herbivoreCount = 20;

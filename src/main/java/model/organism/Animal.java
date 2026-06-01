@@ -13,8 +13,6 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected double energyEfficiency;
     protected double energyDecayRate;
     protected Animal parent;
-    protected int maxAge;
-    protected double deathRate;
 
     public Animal(int x, int y, double energy, IOrganismConfig config)
     {
@@ -35,12 +33,6 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     @Override
     public void update() {
         if (!isAlive()) return;
-        if (this instanceof Carnivore && this.age >= this.maxAge) {
-            if (Math.random() < this.deathRate) {
-                die();
-                return ;
-            }
-        }
         this.age++;
 
         // Parent-following behavior
@@ -54,6 +46,11 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (target != null) {
             if (abs(this.x - target.getX()) <= 1 && abs(this.y - target.getY()) <= 1) {
                 eat(target);
+                // Set the new position of predator since in the SimulationEngine,
+                // each update() call, engine will check the validation of this action.
+                // If not (most is valid), engine will set it back to the old position.
+                // If valid, engine will clear cell of predator and prey, then place
+                // predator in to prey's cell
                 setPosition(target.getX(), target.getY());
             } else {
                 move(target);
@@ -68,22 +65,30 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     @Override
     public final void move()
     {
-        if (grid == null) return;
-        // Wandering
-        int newX = this.x + (int)(Math.random() * 3) - 1;
-        int newY = this.y + (int)(Math.random() * 3) - 1;
+        if (grid != null) {
+            // Wandering
+            int newX = this.x + (int)(Math.random() * 3) - 1;
+            int newY = this.y + (int)(Math.random() * 3) - 1;
 
-        if (grid.isValidPosition(newX, newY)) {
-            this.x = newX;
-            this.y = newY;
+            if (grid.isValidPosition(newX, newY)) {
+                this.x = newX;
+                this.y = newY;
+            }
         }
-        this.energy -= this.energyDecayRate * this.maxEnergy;
+        consumeMovementEnergy();
     }
 
     @Override
     public final void move(Organism target)
     {
-        if (grid == null || target == null) return;
+        if (target == null) {
+            move();
+            return;
+        }
+        if (grid == null) {
+            consumeMovementEnergy();
+            return;
+        }
         // Seek target
         int nextX = this.x;
         int nextY = this.y;
@@ -99,7 +104,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
             this.y = nextY;
         }
 
-        this.energy -= this.energyDecayRate * this.maxEnergy;
+        consumeMovementEnergy();
     }
 
     @Override
@@ -108,5 +113,12 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         double energyGained = target.getEnergy() * this.energyEfficiency;
         this.setEnergy(this.getEnergy() + energyGained);
         target.die();
+    }
+
+    private void consumeMovementEnergy() {
+        this.energy -= this.energyDecayRate * this.maxEnergy;
+        if (this.energy <= 0) {
+            die();
+        }
     }
 }
