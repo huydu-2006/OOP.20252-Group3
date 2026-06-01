@@ -8,11 +8,9 @@ public class RuntimeSettingsPanel extends JPanel {
 
     private JSlider speedSlider;
     private JSlider birthRateSlider;
-    private JSlider deathRateSlider;
 
     private JLabel speedValueLabel;
     private JLabel birthValueLabel;
-    private JLabel deathValueLabel;
 
     public RuntimeSettingsPanel() {
 
@@ -35,14 +33,9 @@ public class RuntimeSettingsPanel extends JPanel {
         birthRateSlider =
                 new JSlider(0, 200, 100);
 
-        deathRateSlider =
-                new JSlider(0, 200, 100);
-
         configureSlider(speedSlider, 1);
 
         configureSlider(birthRateSlider, 50);
-
-        configureSlider(deathRateSlider, 50);
 
         // =========================
         // Value Labels
@@ -52,9 +45,6 @@ public class RuntimeSettingsPanel extends JPanel {
                 createValueLabel("5");
 
         birthValueLabel =
-                createValueLabel("100%");
-
-        deathValueLabel =
                 createValueLabel("100%");
     }
 
@@ -134,14 +124,6 @@ public class RuntimeSettingsPanel extends JPanel {
                 "Birth Rate",
                 birthRateSlider,
                 birthValueLabel
-        ));
-
-        add(Box.createVerticalStrut(25));
-
-        add(createSliderSection(
-                "Death Rate",
-                deathRateSlider,
-                deathValueLabel
         ));
 
         add(Box.createVerticalGlue());
@@ -250,13 +232,6 @@ public class RuntimeSettingsPanel extends JPanel {
                         birthRateSlider.getValue() + "%"
                 )
         );
-
-        deathRateSlider.addChangeListener(e ->
-
-                deathValueLabel.setText(
-                        deathRateSlider.getValue() + "%"
-                )
-        );
     }
 
     // =========================
@@ -271,10 +246,5 @@ public class RuntimeSettingsPanel extends JPanel {
     public double getBirthRate() {
 
         return birthRateSlider.getValue() / 100.0;
-    }
-
-    public double getDeathRate() {
-
-        return deathRateSlider.getValue() / 100.0;
     }
 }

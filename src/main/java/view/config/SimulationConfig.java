@@ -11,7 +11,6 @@ public class SimulationConfig {
     private double simulationSpeed;
 
     private double birthRate;
-    private double deathRate;
 
     private String scenarioType;
 
@@ -27,7 +26,6 @@ public class SimulationConfig {
         simulationSpeed = 1.0;
 
         birthRate = 1.0;
-        deathRate = 1.0;
 
         scenarioType = "Balanced";
     }
@@ -85,7 +83,7 @@ public class SimulationConfig {
     }
 
     // =========================
-    // Birth / Death Rates
+    // Birth Rate
     // =========================
 
     public double getBirthRate() {
@@ -94,14 +92,6 @@ public class SimulationConfig {
 
     public void setBirthRate(double birthRate) {
         this.birthRate = birthRate;
-    }
-
-    public double getDeathRate() {
-        return deathRate;
-    }
-
-    public void setDeathRate(double deathRate) {
-        this.deathRate = deathRate;
     }
 
     // =========================
@@ -126,7 +116,6 @@ public class SimulationConfig {
                 ", carnivoreCount=" + carnivoreCount +
                 ", simulationSpeed=" + simulationSpeed +
                 ", birthRate=" + birthRate +
-                ", deathRate=" + deathRate +
                 ", scenarioType='" + scenarioType + '\'' +
                 '}';
     }
