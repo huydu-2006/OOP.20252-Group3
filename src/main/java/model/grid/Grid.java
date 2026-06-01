@@ -99,6 +99,12 @@ public class Grid implements IGridRead {
     }
 
     @Override
+    public Organism getOrganismAt(int x, int y) {
+        if (!isValidPosition(x, y)) return null;
+        return cells[x][y].getOrganisms();
+    }
+
+    @Override
     public int getGridWidth() {
         return this.width;
     }

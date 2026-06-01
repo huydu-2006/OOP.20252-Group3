@@ -6,7 +6,7 @@ import main.java.model.engine.SimulationConfig;
 public class TestSimulationEngine {
     public static SimulationEngine engine = new SimulationEngine(TestSimulationConfig.config);
     public static void main(String[] args) {
-        SimulationEngine engine = new SimulationEngine(new SimulationConfig(ScenarioType.MOCK));
+        SimulationEngine engine = new SimulationEngine(new SimulationConfig(ScenarioType.USER_CHOICE));
         System.out.println(engine.getGrid());
         engine.step();
         System.out.println(engine.getGrid());

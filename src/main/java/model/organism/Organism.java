@@ -9,8 +9,8 @@ public abstract class Organism {
     protected double energy;
     protected int age;
     protected double maxEnergy;
-    protected int maxAge; 
     protected IOrganismConfig config;
+    protected boolean isDie = false;
 
     public Organism(int x, int y, double energy, IOrganismConfig config){
         counter++;
@@ -24,12 +24,17 @@ public abstract class Organism {
     
     public abstract void update();
     
-    public void die(){
-        this.energy=0;
+    public void die() {
+        this.isDie = true;
+        this.energy = 0;
     }
 
     public double getEnergy(){
         return this.energy;
+    }
+
+    public double getMaxEnergy(){
+        return this.maxEnergy;
     }
 
     public void setEnergy(double energy){
@@ -37,7 +42,7 @@ public abstract class Organism {
     }
 
     public boolean isAlive(){
-        return this.energy>0;
+        return !this.isDie || this.energy <= 0;
     }
 
     public int getX(){

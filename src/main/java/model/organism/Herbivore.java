@@ -1,22 +1,20 @@
 package main.java.model.organism;
 
-import main.java.model.grid.IGridRead;
-
 public class Herbivore extends Animal {
 
     private double birthRate;
-    private double deathRate;
-
     public Herbivore(int x, int y, double energy, IOrganismConfig config) {
         super(x, y, energy, config);
         this.viewRange = config.getHerbivoreViewRange();
         this.birthRate = config.getHerbivoreBirthRate();
         this.deathRate = config.getHerbivoreDeathRate();
         this.maxEnergy = config.getHerbivoreMaxEnergy();
+        this.reproductionEnergyThreshold = config.getHerbivoreReproductionEnergyThreshold();
+        this.energyEfficiency = config.getHerbivoreEnergyEfficiency();
     }
 
     @Override
-    protected Organism findNearestTarget(IGridRead grid)
+    protected Organism findNearestTarget()
     {
         if(grid == null) return null;
         Organism nearestPlant = null;
@@ -38,10 +36,10 @@ public class Herbivore extends Animal {
     }
 
     @Override
-    public void eat(IGridRead grid, Organism target) {
+    public void eat(Organism target) {
         if(target instanceof Plant)
         {
-            super.eat(grid, target);
+            super.eat(target);
         }
     }
 
@@ -59,6 +57,7 @@ public class Herbivore extends Animal {
             this.energy -= this.maxEnergy * 0.3;
             Herbivore offspring = new Herbivore(targetCell.getX(), targetCell.getY(), config.getHerbivoreInitialEnergy(), this.config);
             offspring.setParent(this);
+            System.out.println("Reproduce");
             return offspring;
         }
         return null;

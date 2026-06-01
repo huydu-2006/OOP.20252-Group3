@@ -4,5 +4,5 @@ public enum ScenarioType {
     BALANCED,
     OVERPOPULATION,
     EXTINCTION,
-    MOCK;
+    USER_CHOICE;
 }

@@ -151,25 +151,9 @@ public class Controller {
     }
 
     private void updateViewStats() {
-        int plants = 0;
-        int herbivores = 0;
-        int carnivores = 0;
-
-        List<Organism> organisms = engine.getGrid().getOrganisms();
-
-        for (Organism organism : organisms) {
-            if (!organism.isAlive()) {
-                continue;
-            }
-
-            if (organism instanceof Plant) {
-                plants++;
-            } else if (organism instanceof Herbivore) {
-                herbivores++;
-            } else if (organism instanceof Carnivore) {
-                carnivores++;
-            }
-        }
+        int plants = engine.getPopulationTracker().getCurrentCount("plant");
+        int herbivores = engine.getPopulationTracker().getCurrentCount("herbivore");
+        int carnivores = engine.getPopulationTracker().getCurrentCount("carnivore");
 
         view.getStatsPanel().onStatsUpdated(plants, herbivores, carnivores, engine.getTick());
     }

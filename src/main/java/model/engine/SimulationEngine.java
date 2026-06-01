@@ -60,8 +60,15 @@ public class SimulationEngine {
             int newY = org.getY();
 
             if ((oldX != newX || oldY != newY) && grid.isValidPosition(newX, newY)) {
+                Organism occupant = grid.getOrganismAt(newX, newY);
+                if (occupant != null && !occupant.isAlive()) {
+                    grid.clearOrganism(newX, newY);
+                }
                 grid.clearOrganism(oldX, oldY);
-                grid.placeOrganism(newX, newY, org);
+                if (!grid.placeOrganism(newX, newY, org)) {
+                    org.setPosition(oldX, oldY);
+                    grid.placeOrganism(oldX, oldY, org);
+                }
             }
 
             if (org instanceof IReproducible && org.isAlive()) {
@@ -119,6 +126,8 @@ public class SimulationEngine {
         ticksSinceLastPlantSpawn = 0;
         running = false;
         spawnInitialOrganisms();
+        populationTracker.update(grid.getOrganisms());
+        energyTracker.update(grid.getOrganisms());
         caretaker.clear();
         caretaker.push(createMemento());
         return true;
@@ -270,5 +279,13 @@ public class SimulationEngine {
 
     public Grid getGrid() {
         return grid;
+    }
+
+    public PopulationTracker getPopulationTracker() {
+        return populationTracker;
+    }
+
+    public EnergyTracker getEnergyTracker() {
+        return  energyTracker;
     }
 }
