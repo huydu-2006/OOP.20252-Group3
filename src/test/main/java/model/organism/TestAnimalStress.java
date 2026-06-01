@@ -80,9 +80,11 @@ public class TestAnimalStress {
     private static void testEnergyExhaustionDeath() {
         System.out.print("Testing Death by Energy Exhaustion... ");
         IOrganismConfig config = TestSimulationConfig.config;
+        Grid grid = new Grid(10, 10);
         // Set energy to just above decay rate
         double decay = config.getEnergyDecayRate() * 100; // maxEnergy for Herbivore is 100
-        Herbivore h = new Herbivore(0, 0, decay - 0.1, config);
+        Herbivore h = new Herbivore(5, 5, decay - 0.1, config);
+        h.setGrid(grid);
         
         h.update();
         if (!h.isAlive() || h.getEnergy() <= 0) {

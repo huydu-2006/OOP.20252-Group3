@@ -16,7 +16,9 @@ public class TestAnimalBehavior {
     private static void testAnimalEnergyDecay() {
         System.out.print("Testing Animal energy decay... ");
         IOrganismConfig config = TestSimulationConfig.config;
-        Herbivore h = new Herbivore(0, 0, 100, config);
+        Grid grid = new Grid(10, 10);
+        Herbivore h = new Herbivore(5, 5, 100, config);
+        h.setGrid(grid);
         double initialEnergy = h.getEnergy();
         h.update();
         if (h.getEnergy() < initialEnergy) {

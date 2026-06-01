@@ -32,6 +32,7 @@ public class SimulationConfig implements IOrganismConfig{
     private int herbivoreMaxAge;
 
     private double reproductionEnergyThreshold;
+    private double reproductionEnergyCost;
     private int movementSpeed;
     private int offspringFollowAge;
     
@@ -58,6 +59,7 @@ public class SimulationConfig implements IOrganismConfig{
         energyEfficiency            = 0.10;  // 10% Rule — spec-mandated
         energyDecayRate             = 0.05;  // 5% max-energy lost per tick
         reproductionEnergyThreshold = 0.70;  // 70% max-energy needed to breed
+        reproductionEnergyCost      = 0.30;  // 30% cost to parent
         plantPhotosynthesisRate     = 1.0;
         plantMaxEnergy              = 50.0;
         herbivoreMaxEnergy          = 100.0;
@@ -163,6 +165,11 @@ public class SimulationConfig implements IOrganismConfig{
     @Override
     public double getReproductionEnergyThreshold() {
         return reproductionEnergyThreshold;
+    }
+
+    @Override
+    public double getReproductionEnergyCost() {
+        return reproductionEnergyCost;
     }
 
     @Override

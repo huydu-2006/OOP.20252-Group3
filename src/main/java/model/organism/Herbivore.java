@@ -56,7 +56,7 @@ public class Herbivore extends Animal {
 
             var targetCell = emptyNeighbors.get((int) (Math.random() * emptyNeighbors.size()));
 
-            this.energy -= this.maxEnergy * 0.3;
+            this.energy -= this.maxEnergy * config.getReproductionEnergyCost();
             Herbivore offspring = new Herbivore(targetCell.getX(), targetCell.getY(), config.getHerbivoreInitialEnergy(), this.config);
             offspring.setParent(this);
             return offspring;

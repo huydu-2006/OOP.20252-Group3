@@ -35,7 +35,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (!isAlive()) return;
 
         this.age++;
-        this.energy -= this.energyDecayRate * this.maxEnergy;
+        // this.energy -= this.energyDecayRate * this.maxEnergy;
 
         // Parent-following behavior
         if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {

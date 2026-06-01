@@ -24,6 +24,7 @@ public interface IOrganismConfig {
     public int getCarnivoreMaxAge();
 
     public double getReproductionEnergyThreshold();
+    public double getReproductionEnergyCost();
     public int getMovementSpeed();
     
     public int getOffspringFollowAge();
