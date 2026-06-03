@@ -11,14 +11,21 @@ public class MainApp extends JFrame {
     private BaseScreen currentScreen; // Polymorphic reference to the current screen, can hold any subclass of BaseScreen
 
     public MainApp() {
-        setTitle("Ecosystem Food Chain Simulator");
-        setSize(1200, 800);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null); // Center the window on the screen
-        setLayout(new BorderLayout()); // Use BorderLayout to easily switch screens in the center
 
-        switchScreen(new MainMenuScreen(this)); // Start with the main menu screen, passing 'this' so screens can call switchScreen()
-        setVisible(true);
+        SwingUtilities.invokeLater(() -> {
+            try {
+                UIManager.setLookAndFeel(UIManager.getCrossPlatformLookAndFeelClassName());
+            } catch (Exception ignored) {}
+
+            setTitle("Ecosystem Food Chain Simulator");
+            setSize(1200, 800);
+            setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            setLocationRelativeTo(null); // Center the window on the screen
+            setLayout(new BorderLayout()); // Use BorderLayout to easily switch screens in the center
+
+            switchScreen(new MainMenuScreen(this)); // Start with the main menu screen, passing 'this' so screens can call switchScreen()
+            setVisible(true);
+        });
     }
 
     // Accepts BaseScreen instead of JPanel — enforces the screen hierarchy
