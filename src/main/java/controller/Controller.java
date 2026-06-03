@@ -45,15 +45,26 @@ public class Controller {
             scenarioType = ScenarioType.OVERPOPULATION;
         } else if ("Extinction".equalsIgnoreCase(viewConfig.getScenarioType())) {
             scenarioType = ScenarioType.EXTINCTION;
+        } else if ("Custom".equalsIgnoreCase(viewConfig.getScenarioType())) {
+            scenarioType = ScenarioType.USER_CHOICE;
         }
 
         this.modelConfig = new SimulationConfig(scenarioType);
 
-        this.baseHerbBirth = modelConfig.getHerbivoreBirthRate();
-        this.baseCarnBirth = modelConfig.getCarnivoreBirthRate();
-        this.baseHerbDeath = modelConfig.getHerbivoreDeathRate();
-        this.baseCarnDeath = modelConfig.getCarnivoreDeathRate();
+        this.modelConfig.setGridHeight(viewConfig.getGridSize());
+        this.modelConfig.setGridWidth(viewConfig.getGridSize());
 
+        if (scenarioType == ScenarioType.USER_CHOICE) {
+            this.modelConfig.setInitialPlants(viewConfig.getPlantCount());
+            this.modelConfig.setInitialHerbivores(viewConfig.getHerbivoreCount());
+            this.modelConfig.setInitialCarnivores(viewConfig.getCarnivoreCount());
+        }
+
+        this.baseCarnBirth=modelConfig.getCarnivoreBirthRate();
+        this.baseHerbBirth=modelConfig.getHerbivoreBirthRate();
+        this.baseCarnDeath=modelConfig.getCarnivoreDeathRate();
+        this.baseHerbDeath=modelConfig.getHerbivoreDeathRate();
+        
         this.engine = new SimulationEngine(modelConfig);
     }
 
@@ -88,8 +99,7 @@ public class Controller {
                         view,
                         "Cannot undo any further.",
                         "Undo",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                        JOptionPane.INFORMATION_MESSAGE);
             }
         });
 
@@ -101,8 +111,7 @@ public class Controller {
                         view,
                         "Cannot redo any further.",
                         "Redo",
-                        JOptionPane.INFORMATION_MESSAGE
-                );
+                        JOptionPane.INFORMATION_MESSAGE);
             }
         });
 
