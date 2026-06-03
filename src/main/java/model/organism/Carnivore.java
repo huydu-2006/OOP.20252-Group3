@@ -1,5 +1,7 @@
 package main.java.model.organism;
 
+import main.java.model.engine.SimulationRandom;
+
 public class Carnivore extends Animal {
 
     private int maxAge;
@@ -15,7 +17,7 @@ public class Carnivore extends Animal {
 
     @Override
     public void update() {
-        if (this.age >= this.maxAge && Math.random() < this.config.getCarnivoreDeathRate()) {
+        if (this.age >= this.maxAge && SimulationRandom.nextDouble() < this.config.getCarnivoreDeathRate()) {
             die();
         }
         super.update();
@@ -52,13 +54,14 @@ public class Carnivore extends Animal {
 
     @Override
     public Carnivore reproduce() {
-        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.config.getCarnivoreBirthRate())
+        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy
+                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
             if (emptyNeighbors.isEmpty()) return null;
 
-            var targetCell = emptyNeighbors.get((int) (Math.random() * emptyNeighbors.size()));
+            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
             
             this.energy -= this.maxEnergy * 0.3;
             Carnivore offspring = new Carnivore(targetCell.getX(), targetCell.getY(), config.getCarnivoreInitialEnergy(), this.config);

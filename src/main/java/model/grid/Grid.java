@@ -2,9 +2,9 @@ package main.java.model.grid;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import main.java.model.organism.ISetGrid;
 import main.java.model.organism.Organism;
+import main.java.model.engine.SimulationRandom;
 
 public class Grid implements IGridRead {
 
@@ -59,9 +59,9 @@ public class Grid implements IGridRead {
         return List.copyOf(emptyNeighbors);
     }
 
-    public boolean placeOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
+    public boolean placeOrganism(int x, int y, Organism organism) {
         if (!isValidPosition(x, y)) {
-            throw new IllegalArgumentException("Invalid position arguments");
+            return false;
         }
         Cell cell = getCell(x, y);
         boolean added = cell.placeOrganism(organism);
@@ -140,10 +140,9 @@ public class Grid implements IGridRead {
     public int[] findRandomEmptyPosition() {
         int width  = getGridWidth();
         int height = getGridHeight();
-        Random random = new Random();
         for (int attempts = 0; attempts < 100; attempts++) {
-            int x = random.nextInt(height);
-            int y = random.nextInt(width);
+            int x = SimulationRandom.nextInt(height);
+            int y = SimulationRandom.nextInt(width);
             if (isEmpty(x, y)) {
                 return new int[] {x, y};
             }

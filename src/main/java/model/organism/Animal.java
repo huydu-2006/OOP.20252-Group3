@@ -1,6 +1,7 @@
 package main.java.model.organism;
 
 import main.java.model.grid.IGridRead;
+import main.java.model.engine.SimulationRandom;
 
 import static java.lang.Math.abs;
 
@@ -68,8 +69,8 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     {
         if (grid != null) {
             // Wandering
-            int newX = this.x + (int)(Math.random() * 3) - 1;
-            int newY = this.y + (int)(Math.random() * 3) - 1;
+            int newX = this.x + SimulationRandom.nextInt(3) - 1;
+            int newY = this.y + SimulationRandom.nextInt(3) - 1;
 
             if (grid.isValidPosition(newX, newY)) {
                 this.x = newX;
