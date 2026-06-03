@@ -335,4 +335,26 @@ public class SimulationConfig implements IOrganismConfig {
         this.plantCapacityRatio = (double) max / totalCells;
         return true;
     }
+
+    public void setGridWidth(int gridWidth) {
+        this.gridWidth = gridWidth;
+    }
+
+    public void setGridHeight(int gridHeight) {
+        this.gridHeight = gridHeight;
+    }
+
+    public void setInitialPlants(int initialPlants) {
+        this.initialPlants = initialPlants;
+    }
+
+    public void setInitialHerbivores(int initialHerbivores) {
+        this.initialHerbivores = initialHerbivores;
+    }
+
+    public void setInitialCarnivores(int initialCarnivores) {
+        this.initialCarnivores = initialCarnivores;
+    }
+
+    
 }
