@@ -1,14 +1,14 @@
 package main.java.view.screens;
 
+import java.awt.*;
+import javax.swing.*;
 import main.java.MainApp;
 import main.java.view.config.SimulationConfig;
 import main.java.view.panels.simulationpanels.ControlPanel;
+import main.java.view.panels.simulationpanels.EnergyPanel;
 import main.java.view.panels.simulationpanels.RuntimeSettingsPanel;
 import main.java.view.panels.simulationpanels.StatsPanel;
 import main.java.view.simulation.GridView;
-
-import javax.swing.*;
-import java.awt.*;
 
 public class SimulationScreen extends BaseScreen {
 
@@ -18,6 +18,7 @@ public class SimulationScreen extends BaseScreen {
     private ControlPanel controlPanel;
     private RuntimeSettingsPanel runtimeSettingsPanel;
     private StatsPanel statsPanel;
+    private EnergyPanel energyPanel;
 
     public SimulationScreen(MainApp parent, SimulationConfig config) {
         super(parent);
@@ -34,6 +35,7 @@ public class SimulationScreen extends BaseScreen {
         controlPanel = new ControlPanel();
         runtimeSettingsPanel = new RuntimeSettingsPanel();
         statsPanel = new StatsPanel();
+        energyPanel = new EnergyPanel();
     }
 
     @Override
@@ -50,6 +52,9 @@ public class SimulationScreen extends BaseScreen {
         rightPanel.add(Box.createVerticalStrut(15));
         rightPanel.add(statsPanel);
         rightPanel.add(Box.createVerticalStrut(15));
+        rightPanel.add(energyPanel);
+        rightPanel.add(Box.createVerticalStrut(15));
+
         rightPanel.add(runtimeSettingsPanel);
 
         add(simulationArea, BorderLayout.CENTER);
@@ -74,6 +79,10 @@ public class SimulationScreen extends BaseScreen {
 
     public StatsPanel getStatsPanel() {
         return statsPanel;
+    }
+
+    public EnergyPanel getEnergyPanel() {
+        return energyPanel;
     }
 
     public RuntimeSettingsPanel getRuntimeSettingsPanel() {

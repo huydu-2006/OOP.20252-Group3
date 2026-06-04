@@ -1,21 +1,14 @@
 package main.java.controller;
 
-import java.util.List;
-
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
-
-import main.java.model.organism.Carnivore;
-import main.java.model.organism.Herbivore;
-import main.java.model.organism.Organism;
-import main.java.model.organism.Plant;
 import main.java.model.engine.ScenarioType;
 import main.java.model.engine.SimulationConfig;
 import main.java.model.engine.SimulationEngine;
+import main.java.model.tracker.EnergyTracker;
 import main.java.view.screens.SimulationScreen;
 
 public class Controller {
-
     private SimulationEngine engine;
     private SimulationScreen view;
     private main.java.view.config.SimulationConfig viewConfig;
@@ -161,5 +154,11 @@ public class Controller {
         int carnivores = engine.getPopulationTracker().getCurrentCount("carnivore");
 
         view.getStatsPanel().onStatsUpdated(plants, herbivores, carnivores, engine.getTick());
+
+        double plantEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_PLANT);
+        double herbivoreEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
+        double carnivoreEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
+
+        view.getEnergyPanel().onEnergyUpdated(plantEnergy, herbivoreEnergy, carnivoreEnergy, engine.getTick());
     }
 }
