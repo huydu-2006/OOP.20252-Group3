@@ -129,7 +129,6 @@ public class Grid implements IGridRead {
         return sb.toString();
     }
 
-    @Override
     public int[] findRandomEmptyPosition() {
         for (int attempts = 0; attempts < 100; attempts++) {
             int x = SimulationRandom.nextInt(size);

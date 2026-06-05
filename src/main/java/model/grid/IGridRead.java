@@ -9,6 +9,5 @@ public interface IGridRead {
     List<Cell> getEmptyNeighbors(int x, int y);
     boolean isEmpty(int x, int y);
     boolean isValidPosition(int x, int y);
-    int[] findRandomEmptyPosition();
     Organism getOrganismAt(int x, int y);
 }
