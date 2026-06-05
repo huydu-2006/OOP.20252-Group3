@@ -9,7 +9,7 @@ public class Herbivore extends Animal {
         this.viewRange = config.getHerbivoreViewRange();
         this.maxEnergy = config.getHerbivoreMaxEnergy();
         this.reproductionEnergyThreshold = config.getHerbivoreReproductionEnergyThreshold();
-        this.energyEfficiency = config.getHerbivoreEnergyEfficiency();
+        this.energyEfficiency = config.getEnergyEfficiency();
     }
 
     @Override

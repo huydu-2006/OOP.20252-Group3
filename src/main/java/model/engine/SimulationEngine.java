@@ -32,7 +32,7 @@ public class SimulationEngine {
             SimulationRandom.setSeed(seed);
         }
         this.config = config;
-        this.grid = new Grid(config.getGridWidth(), config.getGridHeight());
+        this.grid = new Grid(config.getGridSize());
         this.tick = 0;
         this.running = false;
         this.energyTracker = new EnergyTracker(config.getEnergyEfficiency());
@@ -104,7 +104,6 @@ public class SimulationEngine {
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
         caretaker.push(createMemento());
-        System.out.println(energyTracker.getTransferRate(EnergyTracker.LEVEL_PLANT) + " " + energyTracker.getTransferRate(EnergyTracker.LEVEL_HERBIVORE) + " " + energyTracker.calcEcosystemHealth());
         return true;
     }
 

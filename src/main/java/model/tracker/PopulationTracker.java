@@ -21,7 +21,7 @@ public class PopulationTracker {
         this.plantHistory = new ArrayList<>();
         this.herbivoreHistory = new ArrayList<>();
         this.carnivoreHistory = new ArrayList<>();
-        this.currentTick = 0;
+        this.currentTick = -1;
     }
 
     public void update(List<Organism> organisms) {

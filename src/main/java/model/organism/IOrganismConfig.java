@@ -9,12 +9,10 @@ public interface IOrganismConfig {
     double getPlantInitialEnergy();
 
     double getHerbivoreBirthRate();
-    double getHerbivoreDeathRate();
     double getHerbivoreMaxEnergy();
     int getHerbivoreViewRange();
     double getHerbivoreInitialEnergy();
     double getHerbivoreReproductionEnergyThreshold();
-    double getHerbivoreEnergyEfficiency();
 
     double getCarnivoreBirthRate();
     double getCarnivoreDeathRate();
@@ -23,7 +21,6 @@ public interface IOrganismConfig {
     double getCarnivoreInitialEnergy();
     int getCarnivoreMaxAge();
     double getCarnivoreReproductionEnergyThreshold();
-    double getCarnivoreEnergyEfficiency();
 
     int getMovementSpeed();
     

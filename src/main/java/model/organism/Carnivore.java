@@ -12,7 +12,7 @@ public class Carnivore extends Animal {
         this.maxEnergy = config.getCarnivoreMaxEnergy();
         this.maxAge = config.getCarnivoreMaxAge();
         this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
-        this.energyEfficiency = config.getCarnivoreEnergyEfficiency();
+        this.energyEfficiency = config.getEnergyEfficiency();
     }
 
     @Override
