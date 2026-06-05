@@ -85,6 +85,9 @@ public class Controller {
 
         view.getControlPanel().setOnUndo(() -> {
             if (engine.undo()) {
+                engine.pause();
+                timer.stop();
+                view.getControlPanel().setSimulationRunning(false);
                 refreshView();
             } else {
                 JOptionPane.showMessageDialog(
@@ -97,6 +100,9 @@ public class Controller {
 
         view.getControlPanel().setOnRedo(() -> {
             if (engine.redo()) {
+                engine.pause();
+                timer.stop();
+                view.getControlPanel().setSimulationRunning(false);
                 refreshView();
             } else {
                 JOptionPane.showMessageDialog(
