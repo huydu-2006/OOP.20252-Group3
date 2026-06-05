@@ -40,6 +40,8 @@ public class SimulationConfig implements IOrganismConfig {
     private int plantsPerSpawn;
     private ScenarioType scenario;
 
+    private boolean lock = false;
+
     public SimulationConfig(ScenarioType scenario) throws IllegalArgumentException {
         if (scenario == null) throw new IllegalArgumentException("Scenario cannot be null.");
         this.scenario = scenario;
@@ -284,6 +286,11 @@ public class SimulationConfig implements IOrganismConfig {
     }
 
     public boolean setGridSize(int gridSize) {
+        if (lock) {
+            System.err.println("Cannot set grid size when locked");
+            return false;
+        }
+
         if (gridSize < 5 || gridSize > 100) {
             System.err.println("Invalid grid size, must be between 5 and 100");
             return false;
@@ -327,5 +334,8 @@ public class SimulationConfig implements IOrganismConfig {
         this.energyEfficiency = energyEfficiency;
         return true;
     }
-    
+
+    public void lockCriticalState() {
+        lock = true;
+    }
 }

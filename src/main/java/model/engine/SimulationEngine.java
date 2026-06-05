@@ -38,15 +38,44 @@ public class SimulationEngine {
         this.energyTracker = new EnergyTracker(config.getEnergyEfficiency());
         this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
         this.ticksSinceLastPlantSpawn = 0;
-        plantFactory = (x, y) -> new Plant(x, y, config.getPlantInitialEnergy(), config);
-        herbivoreFactory = (x, y) -> new Herbivore(x, y, config.getHerbivoreInitialEnergy(), config);
-        carnivoreFactory = (x, y) -> new Carnivore(x, y, config.getCarnivoreInitialEnergy(), config);
+        plantFactory = new IOrganismFactory() {
+            @Override
+            public Organism create(int x, int y) {
+                return new Plant(x, y, config.getPlantInitialEnergy(), config);
+            }
+
+            @Override
+            public Organism create(int x, int y, double energy) {
+                return new Plant(x, y, energy, config);
+            }
+        };
+        herbivoreFactory = new IOrganismFactory() {
+            @Override
+            public Organism create(int x, int y) {
+                return new Herbivore(x, y, config.getHerbivoreInitialEnergy(), config);
+            }
+            @Override
+            public Organism create(int x, int y, double energy) {
+                return new Herbivore(x, y, energy, config);
+            }
+        };
+        carnivoreFactory = new IOrganismFactory() {
+            @Override
+            public Organism create(int x, int y) {
+                return new Carnivore(x, y, config.getCarnivoreInitialEnergy(), config);
+            }
+            @Override
+            public Organism create(int x, int y, double energy) {
+                return new Carnivore(x, y, energy, config);
+            }
+        };
 
         spawnInitialOrganisms();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
         this.caretaker = new Caretaker(config.getMaxHistorySize());
         caretaker.push(createMemento());
+        config.lockCriticalState();
     }
 
     public boolean step() {
@@ -177,7 +206,7 @@ public class SimulationEngine {
         if (currentPlantCount >= config.getMaxPlants()) return;
         int toSpawn = Math.min(config.getPlantsPerSpawn(), config.getMaxPlants() - currentPlantCount);
         spawnOrganisms(toSpawn,
-            (x, y) -> new Plant(x, y, config.getPlantInitialEnergy(), this.config));
+            plantFactory);
 
         ticksSinceLastPlantSpawn = 0;
     }
@@ -225,9 +254,9 @@ public class SimulationEngine {
 
         for (EntityData e : memento.entities) {
             Organism org = switch (e.type()) {
-                case "Plant" -> new Plant(e.x(), e.y(), e.energy(), config);
-                case "Herbivore" -> new Herbivore(e.x(), e.y(), e.energy(), config);
-                case "Carnivore" -> new Carnivore(e.x(), e.y(), e.energy(), config);
+                case "Plant" -> plantFactory.create(e.x, e.y,  e.energy);
+                case "Herbivore" -> herbivoreFactory.create(e.x, e.y,  e.energy);
+                case "Carnivore" -> carnivoreFactory.create(e.x, e.y,  e.energy);
                 default -> throw new IllegalStateException("Unknown type: " + e.type());
             };
             org.setAge(e.age());
