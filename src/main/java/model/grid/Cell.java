@@ -27,15 +27,15 @@ public class Cell {
         return this.organism;
     }
 
-    public boolean placeOrganism(Organism organism) throws IllegalArgumentException {
+    public boolean placeOrganism(Organism organism) {
         if (organism == null) {
-            throw new IllegalArgumentException("Organism is null");
+            return false;
         }
         if (!this.isEmpty()) {
             return false;
         }
 
-        if (organism.getX() != this.x || organism.getY() != this.y) throw new IllegalArgumentException("Invalid organism's postition");
+        if (organism.getX() != this.x || organism.getY() != this.y) return false;
         setOrganism(organism);
         return true;
     }

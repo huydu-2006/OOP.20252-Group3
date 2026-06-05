@@ -15,7 +15,7 @@ public class TestAnimalStress {
 
     private static void testBoundaryWandering() {
         System.out.print("Testing Boundary Wandering (Top-Left 0,0)... ");
-        Grid grid = new Grid(5, 5);
+        Grid grid = new Grid(5);
         IOrganismConfig config = TestSimulationConfig.config;
         Herbivore h = new Herbivore(0, 0, 100, config);
         h.setGrid(grid);
@@ -33,7 +33,7 @@ public class TestAnimalStress {
 
     private static void testBoundaryTargetSeeking() {
         System.out.print("Testing Boundary Target Seeking (Target at 4,4)... ");
-        Grid grid = new Grid(5, 5);
+        Grid grid = new Grid(5);
         IOrganismConfig config = TestSimulationConfig.config;
         Herbivore h = new Herbivore(0, 0, 100, config);
         Plant p = new Plant(4, 4, 20, config);
@@ -52,7 +52,7 @@ public class TestAnimalStress {
 
     private static void testReproductionInCrowdedGrid() {
         System.out.print("Testing Reproduction in Crowded Grid... ");
-        Grid grid = new Grid(3, 3);
+        Grid grid = new Grid(3);
         IOrganismConfig config = TestSimulationConfig.config;
         
         // Fill a 3x3 grid entirely

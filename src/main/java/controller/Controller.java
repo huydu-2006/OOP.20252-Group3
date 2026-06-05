@@ -16,9 +16,7 @@ public class Controller {
     private SimulationConfig modelConfig;
 
     private double baseCarnBirth;
-    private double baseCarnDeath;
     private double baseHerbBirth;
-    private double baseHerbDeath;
 
     public Controller(SimulationScreen view, main.java.view.config.SimulationConfig viewConfig) {
         this.view = view;
@@ -44,20 +42,21 @@ public class Controller {
 
         this.modelConfig = new SimulationConfig(scenarioType);
 
-        this.modelConfig.setGridHeight(viewConfig.getGridSize());
-        this.modelConfig.setGridWidth(viewConfig.getGridSize());
+        this.modelConfig.setGridSize(viewConfig.getGridSize());
 
         if (scenarioType == ScenarioType.USER_CHOICE) {
             this.modelConfig.setInitialPlants(viewConfig.getPlantCount());
             this.modelConfig.setInitialHerbivores(viewConfig.getHerbivoreCount());
             this.modelConfig.setInitialCarnivores(viewConfig.getCarnivoreCount());
+            this.modelConfig.setPlantCapacityRatio(viewConfig.getPlantCapacityRatio());
+            this.modelConfig.setHerbivoreBirthRate(viewConfig.getHerbivoreBirthRate());
+            this.modelConfig.setCarnivoreBirthRate(viewConfig.getCarnivoreBirthRate());
+            this.modelConfig.setCarnivoreDeathRate(viewConfig.getCarnivoreDeathRate());
+            this.modelConfig.setEnergyEfficiency(viewConfig.getEnergyEfficiency());
         }
 
         this.baseCarnBirth=modelConfig.getCarnivoreBirthRate();
         this.baseHerbBirth=modelConfig.getHerbivoreBirthRate();
-        this.baseCarnDeath=modelConfig.getCarnivoreDeathRate();
-        this.baseHerbDeath=modelConfig.getHerbivoreDeathRate();
-        
         this.engine = new SimulationEngine(modelConfig);
     }
 

@@ -18,31 +18,40 @@ public class SimulationEngine {
     private SimulationConfig config;
     private EnergyTracker energyTracker;
     private PopulationTracker populationTracker;
-    private Random random;
     private int ticksSinceLastPlantSpawn;
     private Caretaker caretaker;
     public IOrganismFactory plantFactory, herbivoreFactory, carnivoreFactory;
 
-    public SimulationEngine(SimulationConfig config) {
+    public SimulationEngine(SimulationConfig config) throws IllegalArgumentException {
+        this(config, null);
+    }
+
+    public SimulationEngine(SimulationConfig config, Long seed) throws IllegalArgumentException {
+        if (config == null) throw new IllegalArgumentException("Config cannot be null.");
+        if (seed != null) {
+            SimulationRandom.setSeed(seed);
+        }
         this.config = config;
-        this.grid = new Grid(config.getGridWidth(), config.getGridHeight());
+        this.grid = new Grid(config.getGridSize());
         this.tick = 0;
         this.running = false;
         this.energyTracker = new EnergyTracker(config.getEnergyEfficiency());
         this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
-        this.random = new Random();
         this.ticksSinceLastPlantSpawn = 0;
         plantFactory = (x, y) -> new Plant(x, y, config.getPlantInitialEnergy(), config);
         herbivoreFactory = (x, y) -> new Herbivore(x, y, config.getHerbivoreInitialEnergy(), config);
         carnivoreFactory = (x, y) -> new Carnivore(x, y, config.getCarnivoreInitialEnergy(), config);
+
         spawnInitialOrganisms();
+        populationTracker.update(grid.getOrganisms());
+        energyTracker.update(grid.getOrganisms());
         this.caretaker = new Caretaker(config.getMaxHistorySize());
         caretaker.push(createMemento());
     }
 
     public boolean step() {
         List<Organism> organisms = new ArrayList<>(grid.getOrganisms());
-        Collections.shuffle(organisms);
+        Collections.shuffle(organisms, SimulationRandom.getRandom());
 
         List<Organism> newOffspring = new ArrayList<>();
 
@@ -95,7 +104,6 @@ public class SimulationEngine {
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
         caretaker.push(createMemento());
-        System.out.println(energyTracker.getTransferRate(EnergyTracker.LEVEL_PLANT) + " " + energyTracker.getTransferRate(EnergyTracker.LEVEL_HERBIVORE) + " " + energyTracker.calcEcosystemHealth());
         return true;
     }
 
@@ -175,24 +183,18 @@ public class SimulationEngine {
     }
 
     public boolean undo() {
-        if (!canUndo()) return false;
+        if (!caretaker.canUndo()) return false;
         EcosystemSnapshot memento = caretaker.undo();
         restoreFromMemento(memento);
         return true;
     }
 
     public boolean redo() {
-        if (!canRedo()) return false;
+        if (!caretaker.canRedo()) return false;
         EcosystemSnapshot memento = caretaker.redo();
         restoreFromMemento(memento);
         return true;
     }
-
-    public boolean canUndo() { return caretaker.canUndo(); }
-    public boolean canRedo() { return caretaker.canRedo(); }
-    public int getHistorySize() { return caretaker.getHistorySize(); }
-    public int getHistoryPointer() { return caretaker.getPointer(); }
-    public boolean isHistoryAtTip() { return caretaker.isAtTip(); }
 
     private EcosystemSnapshot createMemento() {
         List<EntityData> entityList = new ArrayList<>();

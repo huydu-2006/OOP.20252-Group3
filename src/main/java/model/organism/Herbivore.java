@@ -1,5 +1,7 @@
 package main.java.model.organism;
 
+import main.java.model.engine.SimulationRandom;
+
 public class Herbivore extends Animal {
 
     public Herbivore(int x, int y, double energy, IOrganismConfig config) {
@@ -7,7 +9,7 @@ public class Herbivore extends Animal {
         this.viewRange = config.getHerbivoreViewRange();
         this.maxEnergy = config.getHerbivoreMaxEnergy();
         this.reproductionEnergyThreshold = config.getHerbivoreReproductionEnergyThreshold();
-        this.energyEfficiency = config.getHerbivoreEnergyEfficiency();
+        this.energyEfficiency = config.getEnergyEfficiency();
     }
 
     @Override
@@ -43,13 +45,14 @@ public class Herbivore extends Animal {
     @Override
     public Herbivore reproduce()
     {
-        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy && Math.random() < this.config.getHerbivoreBirthRate())
+        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
+                && SimulationRandom.nextDouble() < this.config.getHerbivoreBirthRate())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
             if (emptyNeighbors.isEmpty()) return null;
 
-            var targetCell = emptyNeighbors.get((int) (Math.random() * emptyNeighbors.size()));
+            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
 
             this.energy -= this.maxEnergy * 0.3;
             Herbivore offspring = new Herbivore(targetCell.getX(), targetCell.getY(), config.getHerbivoreInitialEnergy(), this.config);

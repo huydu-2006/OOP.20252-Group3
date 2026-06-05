@@ -8,9 +8,17 @@ public class SimulationConfig {
     private int herbivoreCount;
     private int carnivoreCount;
 
+    private double plantCapacityRatio;
+
     private double simulationSpeed;
 
-    private double birthRate;
+    private double herbivoreBirthRate;
+
+    private double carnivoreBirthRate;
+
+    private double carnivoreDeathRate;
+
+    private double energyEfficiency;
 
     private String scenarioType;
 
@@ -25,9 +33,18 @@ public class SimulationConfig {
 
         simulationSpeed = 1.0;
 
-        birthRate = 1.0;
+        herbivoreBirthRate = 0.5;
+        carnivoreBirthRate = 0.5;
 
         scenarioType = "Balanced";
+    }
+
+    public double getEnergyEfficiency() {
+        return energyEfficiency;
+    }
+
+    public void setEnergyEfficiency(double energyEfficiency) {
+        this.energyEfficiency = energyEfficiency;
     }
 
     // =========================
@@ -58,6 +75,14 @@ public class SimulationConfig {
         return herbivoreCount;
     }
 
+    public double getPlantCapacityRatio() {
+        return plantCapacityRatio;
+    }
+
+    public void setPlantCapacityRatio(double plantCapacityRatio) {
+        this.plantCapacityRatio = plantCapacityRatio;
+    }
+
     public void setHerbivoreCount(int herbivoreCount) {
         this.herbivoreCount = herbivoreCount;
     }
@@ -86,14 +111,33 @@ public class SimulationConfig {
     // Birth Rate
     // =========================
 
-    public double getBirthRate() {
-        return birthRate;
+    public double getHerbivoreBirthRate() {
+        return herbivoreBirthRate;
     }
 
-    public void setBirthRate(double birthRate) {
-        this.birthRate = birthRate;
+    public double getCarnivoreBirthRate() {
+        return carnivoreBirthRate;
     }
 
+    public void setHerbivoreBirthRate(double herbivoreBirthRate) {
+        this.herbivoreBirthRate = herbivoreBirthRate;
+    }
+
+    public void setCarnivoreBirthRate(double carnivoreBirthRate) {
+        this.carnivoreBirthRate = carnivoreBirthRate;
+    }
+
+    // =========================
+    // Death rate
+    // =========================
+
+    public double getCarnivoreDeathRate() {
+        return carnivoreDeathRate;
+    }
+
+    public void setCarnivoreDeathRate(double carnivoreDeathRate) {
+        this.carnivoreDeathRate = carnivoreDeathRate;
+    }
     // =========================
     // Scenario
     // =========================
@@ -115,7 +159,9 @@ public class SimulationConfig {
                 ", herbivoreCount=" + herbivoreCount +
                 ", carnivoreCount=" + carnivoreCount +
                 ", simulationSpeed=" + simulationSpeed +
-                ", birthRate=" + birthRate +
+                ", herbivoreBirthRate=" + herbivoreBirthRate +
+                ", carnivoreBirthRate=" + carnivoreBirthRate +
+                ", carnivoreDeathRate=" + carnivoreDeathRate +
                 ", scenarioType='" + scenarioType + '\'' +
                 '}';
     }

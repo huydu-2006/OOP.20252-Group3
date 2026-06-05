@@ -2,24 +2,22 @@ package main.java.model.grid;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import main.java.model.organism.ISetGrid;
 import main.java.model.organism.Organism;
+import main.java.model.engine.SimulationRandom;
 
 public class Grid implements IGridRead {
 
-    private int width;
-    private int height;
+    private int size;
     private Cell[][] cells;
     private List<Organism> organisms;
 
-    public Grid(int width, int height) {
-        this.width = width;
-        this.height = height;
-        this.cells = new Cell[height][width];
+    public Grid(int size) {
+        this.size = size;
+        this.cells = new Cell[size][size];
         this.organisms = new ArrayList<>();
-        for (int x = 0; x < height; x++) {
-            for (int y = 0; y < width; y++) {
+        for (int x = 0; x < size; x++) {
+            for (int y = 0; y < size; y++) {
                 cells[x][y] = new Cell(x, y);
             }
         }
@@ -59,9 +57,9 @@ public class Grid implements IGridRead {
         return List.copyOf(emptyNeighbors);
     }
 
-    public boolean placeOrganism(int x, int y, Organism organism) throws IllegalArgumentException {
+    public boolean placeOrganism(int x, int y, Organism organism) {
         if (!isValidPosition(x, y)) {
-            throw new IllegalArgumentException("Invalid position arguments");
+            return false;
         }
         Cell cell = getCell(x, y);
         boolean added = cell.placeOrganism(organism);
@@ -86,8 +84,8 @@ public class Grid implements IGridRead {
     }
 
     public void clearOrganisms() {
-        for (int x = 0; x < height; x++) {
-            for (int y = 0; y < width; y++) {
+        for (int x = 0; x < size; x++) {
+            for (int y = 0; y < size; y++) {
                 cells[x][y].clearOrganism();
             }
         }
@@ -105,13 +103,8 @@ public class Grid implements IGridRead {
     }
 
     @Override
-    public int getGridWidth() {
-        return this.width;
-    }
-
-    @Override
-    public int getGridHeight() {
-        return this.height;
+    public int getGridSize() {
+        return this.size;
     }
 
     public List<Organism> getOrganisms() {
@@ -119,15 +112,15 @@ public class Grid implements IGridRead {
     }
 
     public boolean isValidPosition(int x, int y) {
-        return x >= 0 && y >= 0 && x < height && y < width;
+        return x >= 0 && y >= 0 && x < size && y < size;
     }
 
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
-        sb.append("Grid(").append(width).append("x").append(height).append(")\n");
-        for (int x = 0; x < height; x++) {
-            for (int y = 0; y < width; y++) {
+        sb.append("Grid(").append(size).append("x").append(size).append(")\n");
+        for (int x = 0; x < size; x++) {
+            for (int y = 0; y < size; y++) {
                 Organism o = cells[x][y].getOrganisms();
                 sb.append('|').append(o == null ? '.' : o.getClass().getSimpleName().charAt(0));
             }
@@ -138,12 +131,9 @@ public class Grid implements IGridRead {
 
     @Override
     public int[] findRandomEmptyPosition() {
-        int width  = getGridWidth();
-        int height = getGridHeight();
-        Random random = new Random();
         for (int attempts = 0; attempts < 100; attempts++) {
-            int x = random.nextInt(height);
-            int y = random.nextInt(width);
+            int x = SimulationRandom.nextInt(size);
+            int y = SimulationRandom.nextInt(size);
             if (isEmpty(x, y)) {
                 return new int[] {x, y};
             }

@@ -17,7 +17,7 @@ public class TestAnimalOffspring {
     private static void testHerbivoreFollowing() {
         System.out.print("Testing Herbivore following behavior... ");
         IOrganismConfig config = TestSimulationConfig.config;
-        Grid grid = new Grid(20, 20);
+        Grid grid = new Grid(20);
         Herbivore parent = new Herbivore(10, 10, 50, config);
         Herbivore offspring = new Herbivore(11, 11, 50, config);
         offspring.setGrid(grid);
@@ -43,7 +43,7 @@ public class TestAnimalOffspring {
     private static void testCarnivoreFollowing() {
         System.out.print("Testing Carnivore following behavior... ");
         IOrganismConfig config = TestSimulationConfig.config;
-        Grid grid = new Grid(20, 20);
+        Grid grid = new Grid(20);
         Carnivore parent = new Carnivore(10, 10, 80, config);
         Carnivore offspring = new Carnivore(11, 11, 80, config);
         offspring.setGrid(grid);
