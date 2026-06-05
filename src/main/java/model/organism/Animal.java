@@ -1,13 +1,13 @@
 package main.java.model.organism;
 
 import main.java.model.grid.IGridRead;
-
-public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid, IDependent {
 
     protected IGridRead grid;
     protected int speed;
     protected int viewRange;
     protected double reproductionEnergyThreshold;
+    protected double reproductionEnergyCost;
     protected double energyEfficiency;
     protected double energyDecayRate;
     protected Animal parent;
@@ -19,10 +19,24 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         this.energyEfficiency = config.getEnergyEfficiency();
         this.energyDecayRate = config.getEnergyDecayRate();
         this.reproductionEnergyThreshold = config.getReproductionEnergyThreshold();
+        this.reproductionEnergyCost = config.getReproductionEnergyCost();
     }
 
+    @Override
     public void setParent(Animal parent) {
         this.parent = parent;
+    }
+
+    @Override
+    public boolean shouldFollowParent() {
+        return this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge();
+    }
+
+    @Override
+    public void followParent(IGridRead grid) {
+        if(shouldFollowParent()) {
+            move(grid, this.parent);
+        }
     }
 
     @Override
@@ -35,11 +49,10 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (!isAlive()) return;
 
         this.age++;
-        // this.energy -= this.energyDecayRate * this.maxEnergy;
+        this.energy -= this.energyDecayRate * this.maxEnergy;
 
-        // Parent-following behavior
-        if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {
-            move(this.grid, this.parent);
+        if(shouldFollowParent()) {
+            followParent(this.grid);
             return;
         }
 
