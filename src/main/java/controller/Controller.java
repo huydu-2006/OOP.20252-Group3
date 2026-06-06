@@ -116,6 +116,8 @@ public class Controller {
         view.getControlPanel().setOnReset(() -> {
             timer.stop();
             engine.reset();
+            view.getStatsPanel().resetChart();
+            view.getEnergyPanel().resetChart();
             view.getControlPanel().setSimulationRunning(false);
             refreshView();
         });

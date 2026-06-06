@@ -188,7 +188,7 @@ public class SimulationEngine {
         }
     }
 
-    public void spawnInitialOrganisms() {
+    private void spawnInitialOrganisms() {
         spawnOrganisms(config.getInitialPlants(), plantFactory);
         spawnOrganisms(config.getInitialHerbivores(), herbivoreFactory);
         spawnOrganisms(config.getInitialCarnivores(), carnivoreFactory);
@@ -248,7 +248,7 @@ public class SimulationEngine {
             plantE, herbE, carnE);
     }
 
-    private void restoreFromMemento(EcosystemSnapshot memento) {
+    private void restoreFromMemento(EcosystemSnapshot memento) throws IllegalStateException{
         grid.clearOrganisms();
         Organism.setCounter(memento.organismCounter);
 
