@@ -84,7 +84,6 @@ public class SimulationConfig implements IOrganismConfig {
                 initialPlants = 100;
                 initialHerbivores = 20;
                 initialCarnivores = 3;
-                plantSpawnInterval = 5;
                 break;
 
             case OVERPOPULATION:
@@ -95,7 +94,6 @@ public class SimulationConfig implements IOrganismConfig {
                 initialHerbivores = 100;
                 initialCarnivores = 10;
                 plantCapacityRatio = 0.4;
-                plantSpawnInterval = 5;
                 break;
 
             case EXTINCTION:
