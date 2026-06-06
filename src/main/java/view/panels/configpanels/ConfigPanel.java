@@ -83,8 +83,8 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
                     return false;
                 }
 
-                if (plantCapacityRatio < 0 || plantCapacityRatio > 1) {
-                    JOptionPane.showMessageDialog(this, "Plants capacity ratio must be between 0 and 1.");
+                if (plantCapacityRatio <= 0 || plantCapacityRatio >= 1) {
+                    JOptionPane.showMessageDialog(this, "Plants capacity ratio must be between (0, 1).");
                     return false;
                 }
 
@@ -93,23 +93,23 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
                     return false;
                 }
 
-                if (herbivoreBirthRate < 0 || herbivoreBirthRate > 1) {
-                    JOptionPane.showMessageDialog(this, "Herbivore birth rate must be between 0 and 1.");
+                if (herbivoreBirthRate <= 0 || herbivoreBirthRate >= 1) {
+                    JOptionPane.showMessageDialog(this, "Herbivore birth rate must be between (0,1).");
                     return false;
                 }
 
-                if (carnivoreBirthRate < 0 ||  carnivoreBirthRate > 1) {
-                    JOptionPane.showMessageDialog(this, "Carnivore birth rate must be between 0 and 1.");
+                if (carnivoreBirthRate <= 0 ||  carnivoreBirthRate >= 1) {
+                    JOptionPane.showMessageDialog(this, "Carnivore birth rate must be between (0,1).");
                     return false;
                 }
 
-                if (carnivoreDeathRate < 0 ||  carnivoreDeathRate > 1) {
-                    JOptionPane.showMessageDialog(this, "Carnivore death rate must be between 0 and 1.");
+                if (carnivoreDeathRate <= 0 ||  carnivoreDeathRate >= 1) {
+                    JOptionPane.showMessageDialog(this, "Carnivore death rate must be between (0,1).");
                     return false;
                 }
 
-                if (energyEfficiency < 0 || energyEfficiency > 1) {
-                    JOptionPane.showMessageDialog(this, "Energy efficiency must be between 0 and 1.");
+                if (energyEfficiency <= 0 || energyEfficiency >= 1) {
+                    JOptionPane.showMessageDialog(this, "Energy efficiency must be between (0,1).");
                     return false;
                 }
 

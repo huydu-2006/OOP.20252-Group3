@@ -54,7 +54,6 @@ public class Controller {
             this.modelConfig.setCarnivoreDeathRate(viewConfig.getCarnivoreDeathRate());
             this.modelConfig.setEnergyEfficiency(viewConfig.getEnergyEfficiency());
         }
-
         this.baseCarnBirth=modelConfig.getCarnivoreBirthRate();
         this.baseHerbBirth=modelConfig.getHerbivoreBirthRate();
         this.engine = new SimulationEngine(modelConfig);
@@ -142,8 +141,9 @@ public class Controller {
 
         double birthMult = view.getRuntimeSettingsPanel().getBirthRate();
 
-        modelConfig.setHerbivoreBirthRate(Math.min(baseHerbBirth * birthMult, 1));
-        modelConfig.setCarnivoreBirthRate(Math.min(baseCarnBirth * birthMult, 1));
+        double infinitesimal = 1e-9;
+        modelConfig.setHerbivoreBirthRate(Math.clamp(baseHerbBirth * birthMult, 0 + infinitesimal, 1 - infinitesimal));
+        modelConfig.setCarnivoreBirthRate(Math.clamp(baseCarnBirth * birthMult, 0 + infinitesimal, 1 - infinitesimal));
     }
 
     private void refreshView() {

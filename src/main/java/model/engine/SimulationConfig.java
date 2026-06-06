@@ -247,8 +247,8 @@ public class SimulationConfig implements IOrganismConfig {
     // Each validates its range and returns false so the UI can react.
 
     public boolean setHerbivoreBirthRate(double rate) {
-        if (rate < 0 || rate > 1) {
-            System.err.println("Invalid herbivore birth rate, must be between 0 and 1");
+        if (rate <= 0 || rate >= 1) {
+            System.err.println("Invalid herbivore birth rate, must be between (0,1)");
             return false;
         }
         this.herbivoreBirthRate = rate;
@@ -256,8 +256,8 @@ public class SimulationConfig implements IOrganismConfig {
     }
 
     public boolean setCarnivoreBirthRate(double rate) {
-        if (rate < 0 || rate > 1) {
-            System.err.println("Invalid carnivore birth rate, must be between 0 and 1");
+        if (rate <= 0 || rate >= 1) {
+            System.err.println("Invalid carnivore birth rate, must be between (0,1)");
             return false;
         }
         this.carnivoreBirthRate = rate;
@@ -265,8 +265,8 @@ public class SimulationConfig implements IOrganismConfig {
     }
 
     public boolean setCarnivoreDeathRate(double rate) {
-        if (rate < 0 || rate > 1) {
-            System.err.println("Invalid carnivore death rate, must be between 0 and 1");
+        if (rate <= 0 || rate >= 1) {
+            System.err.println("Invalid carnivore death rate, must be between (0,1)");
             return false;
         }
         this.carnivoreDeathRate = rate;
@@ -274,8 +274,8 @@ public class SimulationConfig implements IOrganismConfig {
     }
 
     public boolean setPlantCapacityRatio(double ratio) {
-        if (ratio < 0 || ratio > 1) {
-            System.err.println("Invalid plant capacity ratio, must be between 0 and 1");
+        if (ratio <= 0 || ratio >= 1) {
+            System.err.println("Invalid plant capacity ratio, must be between (0,1)");
             return false;
         }
         this.plantCapacityRatio = ratio;
@@ -325,8 +325,8 @@ public class SimulationConfig implements IOrganismConfig {
     }
 
     public boolean setEnergyEfficiency(double energyEfficiency) {
-        if (energyEfficiency < 0 || energyEfficiency > 1) {
-            System.err.println("Invalid energy efficiency, must be between 0 and 1");
+        if (energyEfficiency <= 0 || energyEfficiency >= 1) {
+            System.err.println("Invalid energy efficiency, must be between (0,1)");
             return false;
         }
         this.energyEfficiency = energyEfficiency;
