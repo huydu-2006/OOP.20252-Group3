@@ -5,7 +5,7 @@ import main.java.model.engine.SimulationRandom;
 
 import static java.lang.Math.abs;
 
-public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid, IDependent, ISensor, IEdible {
 
     protected IGridRead grid;
     protected int speed;
@@ -22,8 +22,36 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         this.energyDecayRate = config.getEnergyDecayRate();
     }
 
+    @Override
+    public int getViewRange() {
+        return this.viewRange;
+    }
+
+    @Override
+    public double getEnergyValue() {
+        return this.energy;
+    }
+
+    @Override
+    public void consumed() {
+        this.die();
+    }
+
+    @Override
     public void setParent(Animal parent) {
         this.parent = parent;
+    }
+
+    @Override
+    public boolean shouldFollowParent() {
+        return this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge();
+    }
+
+    @Override
+    public void followParent(IGridRead grid) {
+        if (shouldFollowParent()) {
+            move(this.parent);
+        }
     }
 
     @Override
@@ -37,8 +65,8 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         this.age++;
 
         // Parent-following behavior
-        if (this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge()) {
-            move(this.parent);
+        if (shouldFollowParent()) {
+            followParent(this.grid);
             return;
         }
 
@@ -112,9 +140,12 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     @Override
     public void eat(Organism target)
     {
-        double energyGained = target.getEnergy() * this.energyEfficiency;
-        this.setEnergy(this.getEnergy() + energyGained);
-        target.die();
+        if (target instanceof IEdible) {
+            IEdible food = (IEdible) target;
+            double energyGained = food.getEnergyValue() * this.energyEfficiency;
+            this.setEnergy(this.getEnergy() + energyGained);
+            food.consumed();
+        }
     }
 
     private void consumeMovementEnergy() {
