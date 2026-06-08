@@ -55,7 +55,7 @@ public class Carnivore extends Animal {
     @Override
     public Carnivore reproduce() {
         if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate())
+                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate() && Organism.getCounter() < config.getMaxAnimals())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);

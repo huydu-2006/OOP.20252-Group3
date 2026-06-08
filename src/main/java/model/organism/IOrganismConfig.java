@@ -3,6 +3,7 @@ package main.java.model.organism;
 public interface IOrganismConfig {
     double getEnergyEfficiency();
     double getEnergyDecayRate();
+    int getMaxAnimals();
 
     double getPlantPhotosynthesisRate();
     double getPlantMaxEnergy();

@@ -46,7 +46,7 @@ public class Herbivore extends Animal {
     public Herbivore reproduce()
     {
         if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getHerbivoreBirthRate())
+                && SimulationRandom.nextDouble() < this.config.getHerbivoreBirthRate() && Organism.getCounter() < config.getMaxAnimals())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);

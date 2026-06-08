@@ -64,7 +64,7 @@ public class SimulationConfig implements IOrganismConfig {
         carnivoreMaxEnergy = 100;
 
         herbivoreViewRange = 3;
-        carnivoreViewRange = 6;
+        carnivoreViewRange = 5;
 
         carnivoreMaxAge = 400;
         offspringFollowAge = 5;
@@ -243,6 +243,10 @@ public class SimulationConfig implements IOrganismConfig {
         return carnivoreReproductionEnergyThreshold;
     }
 
+    @Override
+    public int getMaxAnimals() {
+        return (int)(getGridSize() * getGridSize() * (1 - plantCapacityRatio));
+    }
     // Runtime-adjustable setters
     // Each validates its range and returns false so the UI can react.
 
@@ -274,8 +278,8 @@ public class SimulationConfig implements IOrganismConfig {
     }
 
     public boolean setPlantCapacityRatio(double ratio) {
-        if (ratio <= 0 || ratio >= 1) {
-            System.err.println("Invalid plant capacity ratio, must be between (0,1)");
+        if (ratio <= 0 || ratio > 0.5) {
+            System.err.println("Invalid plant capacity ratio, must be between (0,0.5)");
             return false;
         }
         this.plantCapacityRatio = ratio;

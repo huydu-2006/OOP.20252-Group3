@@ -8,9 +8,9 @@ import main.java.model.tracker.PopulationTracker;
 public class TestSimulationEngine {
     public static SimulationEngine engine = new SimulationEngine(TestSimulationConfig.config);
     public static void main(String[] args) {
-        SimulationEngine engine = new SimulationEngine(TestSimulationConfig.extinctionConfig);
+        SimulationEngine engine = new SimulationEngine(TestSimulationConfig.config);
         engine.run();
-        for (int i = 0; i < 1000; i++) {
+        for (int i = 0; i < 500; i++) {
             engine.step();
         }
 

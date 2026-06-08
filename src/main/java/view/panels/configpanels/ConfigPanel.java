@@ -83,8 +83,8 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
                     return false;
                 }
 
-                if (plantCapacityRatio <= 0 || plantCapacityRatio >= 1) {
-                    JOptionPane.showMessageDialog(this, "Plants capacity ratio must be between (0, 1).");
+                if (plantCapacityRatio <= 0 || plantCapacityRatio > 0.5) {
+                    JOptionPane.showMessageDialog(this, "Plants capacity ratio must be between (0, 0.5).");
                     return false;
                 }
 
