@@ -4,11 +4,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
-/**
- * Abstract base for all scrollable info panels.
- * The template method buildContent() is overridden by each subclass
- * to provide its own content — polymorphism at work.
- */
+
 public abstract class ScrollableContentPanel extends JPanel {
 
     public ScrollableContentPanel() {
@@ -31,6 +27,5 @@ public abstract class ScrollableContentPanel extends JPanel {
         return container;
     }
 
-    /** Subclasses fill the container with their own InfoCardPanels. */
     protected abstract void buildContent(JPanel container);
 }

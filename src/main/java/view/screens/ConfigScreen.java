@@ -13,7 +13,7 @@ public class ConfigScreen extends BaseScreen {
 
     private ConfigPanel configPanel;
 
-    // Stored as interfaces — polymorphic usage
+    // polymorphic usage
     private Validatable validatable;
     private Configurable<SimulationConfig> configurable;
 

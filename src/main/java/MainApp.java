@@ -28,7 +28,6 @@ public class MainApp extends JFrame {
         });
     }
 
-    // Accepts BaseScreen instead of JPanel — enforces the screen hierarchy
     public void switchScreen(BaseScreen screen) { // polymorphic parameter allows any subclass of BaseScreen to be passed in
         if (currentScreen != null) remove(currentScreen);
         currentScreen = screen;

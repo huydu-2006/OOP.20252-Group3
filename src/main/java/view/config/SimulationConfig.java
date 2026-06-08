@@ -47,9 +47,9 @@ public class SimulationConfig {
         this.energyEfficiency = energyEfficiency;
     }
 
-    // =========================
+    
     // Grid Size
-    // =========================
+   
 
     public int getGridSize() {
         return gridSize;
@@ -59,9 +59,9 @@ public class SimulationConfig {
         this.gridSize = gridSize;
     }
 
-    // =========================
+    
     // Population Counts
-    // =========================
+    
 
     public int getPlantCount() {
         return plantCount;
@@ -95,9 +95,9 @@ public class SimulationConfig {
         this.carnivoreCount = carnivoreCount;
     }
 
-    // =========================
+    
     // Simulation Speed
-    // =========================
+   
 
     public double getSimulationSpeed() {
         return simulationSpeed;
@@ -107,9 +107,8 @@ public class SimulationConfig {
         this.simulationSpeed = simulationSpeed;
     }
 
-    // =========================
+    
     // Birth Rate
-    // =========================
 
     public double getHerbivoreBirthRate() {
         return herbivoreBirthRate;
@@ -127,9 +126,7 @@ public class SimulationConfig {
         this.carnivoreBirthRate = carnivoreBirthRate;
     }
 
-    // =========================
     // Death rate
-    // =========================
 
     public double getCarnivoreDeathRate() {
         return carnivoreDeathRate;
@@ -138,9 +135,9 @@ public class SimulationConfig {
     public void setCarnivoreDeathRate(double carnivoreDeathRate) {
         this.carnivoreDeathRate = carnivoreDeathRate;
     }
-    // =========================
+   
     // Scenario
-    // =========================
+  
 
     public String getScenarioType() {
         return scenarioType;

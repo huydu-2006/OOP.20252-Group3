@@ -4,11 +4,6 @@ import main.java.MainApp;
 import main.java.view.interfaces.Navigable;
 import javax.swing.JPanel;
 
-/**
- * Abstract base for all screens.
- * Defines the template structure: initComponents → initLayout → initActions.
- * Implements Navigable so every screen can navigate back.
- */
 public abstract class BaseScreen extends JPanel implements Navigable {
 
     protected final MainApp parent;

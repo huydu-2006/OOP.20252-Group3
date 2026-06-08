@@ -22,10 +22,8 @@ public class RuntimeSettingsPanel extends JPanel {
     }
 
     private void initComponents() {
-
-        // =========================
         // Sliders
-        // =========================
+      
 
         speedSlider =
                 new JSlider(1, 10, 5);
@@ -37,9 +35,7 @@ public class RuntimeSettingsPanel extends JPanel {
 
         configureSlider(birthRateSlider, 50);
 
-        // =========================
         // Value Labels
-        // =========================
 
         speedValueLabel =
                 createValueLabel("5");
@@ -147,9 +143,7 @@ public class RuntimeSettingsPanel extends JPanel {
 
         section.setOpaque(false);
 
-        // =========================
         // Top Row
-        // =========================
 
         JPanel topRow =
                 new JPanel(
@@ -179,9 +173,7 @@ public class RuntimeSettingsPanel extends JPanel {
                 BorderLayout.EAST
         );
 
-        // =========================
         // Slider Container
-        // =========================
 
         JPanel sliderWrapper =
                 new JPanel(
@@ -204,9 +196,7 @@ public class RuntimeSettingsPanel extends JPanel {
                 BorderLayout.CENTER
         );
 
-        // =========================
         // Assemble
-        // =========================
 
         section.add(topRow);
 
@@ -234,9 +224,7 @@ public class RuntimeSettingsPanel extends JPanel {
         );
     }
 
-    // =========================
     // Getter Methods
-    // =========================
 
     public int getSpeed() {
 

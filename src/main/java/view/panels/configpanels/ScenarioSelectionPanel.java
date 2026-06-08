@@ -35,25 +35,18 @@ public class ScenarioSelectionPanel extends JPanel {
 
     private void styleComboBox() {
 
-        // ===== FONT BOLD cho text hiển thị trong box =====
         scenarioDropdown.setFont(
                 new Font("Arial", Font.BOLD, 16)
         );
 
-        // ===== màu nền trắng =====
         scenarioDropdown.setBackground(Color.WHITE);
 
         scenarioDropdown.setForeground(Color.BLACK);
 
         scenarioDropdown.setFocusable(false);
 
-        // ===== remove ALL border (không viền trong) =====
         scenarioDropdown.setBorder(new EmptyBorder(0, 0, 0, 0));
-
-        // ===== fix height =====
         scenarioDropdown.setPreferredSize(new Dimension(Integer.MAX_VALUE, 40));
-
-        // ===== fix dropdown list + BOLD text trong popup =====
         scenarioDropdown.setRenderer(new DefaultListCellRenderer() {
 
             @Override
@@ -69,7 +62,6 @@ public class ScenarioSelectionPanel extends JPanel {
                         list, value, index, isSelected, cellHasFocus
                 );
 
-                // FONT BOLD cho ALL items trong dropdown
                 label.setFont(new Font("Arial", Font.BOLD, 15));
 
                 label.setForeground(Color.BLACK);
@@ -86,7 +78,6 @@ public class ScenarioSelectionPanel extends JPanel {
             }
         });
 
-        // ===== fix selected display component (quan trọng) =====
         ((JLabel) scenarioDropdown.getRenderer())
                 .setFont(new Font("Arial", Font.BOLD, 16));
     }
