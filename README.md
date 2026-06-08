@@ -92,7 +92,7 @@ These libraries are used only for rendering population and energy charts in the 
 
 - Java Development Kit (JDK) 21 or later is recommended.
 - IntelliJ IDEA is recommended since it's easy to use.
-
+- Full screen mode when running app.
 ## How to Run
 
 ### Option 1: IntelliJ IDEA
