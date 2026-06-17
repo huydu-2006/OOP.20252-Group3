@@ -1,5 +1,6 @@
 package test.main.java.model.organism;
 
+import main.java.model.engine.SimulationConfig;
 import main.java.model.grid.Grid;
 import main.java.model.organism.*;
 import test.main.java.model.engine.TestSimulationConfig;
@@ -16,7 +17,7 @@ public class TestAnimalStress {
     private static void testBoundaryWandering() {
         System.out.print("Testing Boundary Wandering (Top-Left 0,0)... ");
         Grid grid = new Grid(5);
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         Herbivore h = new Herbivore(0, 0, 100, config);
         h.setGrid(grid);
 
@@ -34,7 +35,7 @@ public class TestAnimalStress {
     private static void testBoundaryTargetSeeking() {
         System.out.print("Testing Boundary Target Seeking (Target at 4,4)... ");
         Grid grid = new Grid(5);
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         Herbivore h = new Herbivore(0, 0, 100, config);
         Plant p = new Plant(4, 4, 20, config);
         h.setGrid(grid);
@@ -53,7 +54,7 @@ public class TestAnimalStress {
     private static void testReproductionInCrowdedGrid() {
         System.out.print("Testing Reproduction in Crowded Grid... ");
         Grid grid = new Grid(3);
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         
         // Fill a 3x3 grid entirely
         Herbivore parent = new Herbivore(1, 1, 500, config); // In the center
@@ -79,7 +80,7 @@ public class TestAnimalStress {
 
     private static void testEnergyExhaustionDeath() {
         System.out.print("Testing Death by Energy Exhaustion... ");
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         // Set energy to just above decay rate
         double decay = config.getEnergyDecayRate() * 100; // maxEnergy for Herbivore is 100
         Herbivore h = new Herbivore(0, 0, decay - 0.1, config);

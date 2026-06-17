@@ -1,5 +1,6 @@
 package test.main.java.model.organism;
 
+import main.java.model.engine.SimulationConfig;
 import main.java.model.organism.*;
 import main.java.model.grid.IGridRead;
 import main.java.model.grid.Grid;
@@ -16,7 +17,7 @@ public class TestAnimalOffspring {
 
     private static void testHerbivoreFollowing() {
         System.out.print("Testing Herbivore following behavior... ");
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         Grid grid = new Grid(20);
         Herbivore parent = new Herbivore(10, 10, 50, config);
         Herbivore offspring = new Herbivore(11, 11, 50, config);
@@ -42,7 +43,7 @@ public class TestAnimalOffspring {
 
     private static void testCarnivoreFollowing() {
         System.out.print("Testing Carnivore following behavior... ");
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         Grid grid = new Grid(20);
         Carnivore parent = new Carnivore(10, 10, 80, config);
         Carnivore offspring = new Carnivore(11, 11, 80, config);
@@ -61,7 +62,7 @@ public class TestAnimalOffspring {
 
     private static void testFollowingStopsAfterAge() {
         System.out.print("Testing behavior after follow age... ");
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         int followAge = config.getOffspringFollowAge();
         
         Herbivore parent = new Herbivore(10, 10, 50, config);
@@ -85,7 +86,7 @@ public class TestAnimalOffspring {
 
     private static void testFollowingStopsIfParentDead() {
         System.out.print("Testing behavior if parent is dead... ");
-        IOrganismConfig config = TestSimulationConfig.config;
+        SimulationConfig config = TestSimulationConfig.config;
         Herbivore parent = new Herbivore(10, 10, 50, config);
         Herbivore offspring = new Herbivore(11, 11, 50, config);
         offspring.setParent(parent);

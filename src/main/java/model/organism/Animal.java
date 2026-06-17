@@ -1,5 +1,6 @@
 package main.java.model.organism;
 
+import main.java.model.engine.SimulationConfig;
 import main.java.model.grid.IGridRead;
 import main.java.model.engine.SimulationRandom;
 
@@ -15,7 +16,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected double energyDecayRate;
     protected Animal parent;
 
-    public Animal(int x, int y, double energy, IOrganismConfig config)
+    public Animal(int x, int y, double energy, SimulationConfig config)
     {
         super(x, y, energy, config);
         this.speed = config.getMovementSpeed();

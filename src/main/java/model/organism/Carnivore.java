@@ -1,12 +1,13 @@
 package main.java.model.organism;
 
+import main.java.model.engine.SimulationConfig;
 import main.java.model.engine.SimulationRandom;
 
 public class Carnivore extends Animal {
 
     private int maxAge;
 
-    public Carnivore(int x, int y, double energy, IOrganismConfig config) {
+    public Carnivore(int x, int y, double energy, SimulationConfig config) {
         super(x, y, energy, config);
         this.viewRange = config.getCarnivoreViewRange();
         this.maxEnergy = config.getCarnivoreMaxEnergy();
@@ -55,7 +56,7 @@ public class Carnivore extends Animal {
     @Override
     public Carnivore reproduce() {
         if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate() && Organism.getCounter() < config.getMaxAnimals())
+                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);

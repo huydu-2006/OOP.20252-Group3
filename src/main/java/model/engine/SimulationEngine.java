@@ -75,7 +75,6 @@ public class SimulationEngine {
         energyTracker.update(grid.getOrganisms());
         this.caretaker = new Caretaker(config.getMaxHistorySize());
         caretaker.push(createMemento());
-        config.lockCriticalState();
     }
 
     public boolean step() {

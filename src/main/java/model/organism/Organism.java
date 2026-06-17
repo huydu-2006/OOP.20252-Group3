@@ -1,5 +1,7 @@
 package main.java.model.organism;
 
+import main.java.model.engine.SimulationConfig;
+
 public abstract class Organism {
     private static int counter = 0;
 
@@ -9,10 +11,10 @@ public abstract class Organism {
     protected double energy;
     protected int age;
     protected double maxEnergy;
-    protected IOrganismConfig config;
+    protected SimulationConfig config;
     protected boolean isDie = false;
 
-    public Organism(int x, int y, double energy, IOrganismConfig config){
+    public Organism(int x, int y, double energy, SimulationConfig config){
         counter++;
         this.id = this.getClass().getSimpleName() + "_" + counter;
         this.x=x;
@@ -27,6 +29,7 @@ public abstract class Organism {
     public void die() {
         this.isDie = true;
         this.energy = 0;
+        Organism.counter--;
     }
 
     public double getEnergy(){

@@ -58,7 +58,7 @@ public class TrackerManualTest {
         private final boolean alive;
         StubPlant(double energy, boolean alive) {
             // Thay đổi: Dùng createDummyConfig thay cho null
-            super(0, 0, energy, createDummyConfig(main.java.model.organism.IOrganismConfig.class)); 
+            super(0, 0, energy, createDummyConfig(main.java.model.engine.SimulationConfig.class));
             this.energy = energy;
             this.alive = alive;
         }
@@ -71,7 +71,7 @@ public class TrackerManualTest {
         private final boolean alive;
         StubHerbivore(double energy, boolean alive) {
             // Thay đổi: Dùng createDummyConfig thay cho null
-            super(0, 0, energy, createDummyConfig(main.java.model.organism.IOrganismConfig.class));
+            super(0, 0, energy, createDummyConfig(main.java.model.engine.SimulationConfig.class));
             this.energy = energy;
             this.alive = alive;
         }
@@ -84,7 +84,7 @@ public class TrackerManualTest {
         private final boolean alive;
         StubCarnivore(double energy, boolean alive) {
             // Thay đổi: Dùng createDummyConfig thay cho null
-            super(0, 0, energy, createDummyConfig(main.java.model.organism.IOrganismConfig.class));
+            super(0, 0, energy, createDummyConfig(main.java.model.engine.SimulationConfig.class));
             this.energy = energy;
             this.alive = alive;
         }

@@ -2,6 +2,10 @@ package main.java.model.engine;
 
 import java.util.Random;
 
+/*
+    A class using singeleton pattern for purpose of synchronizing random generator of
+    entire program
+ */
 public final class SimulationRandom {
     private static Random random = new Random();
 

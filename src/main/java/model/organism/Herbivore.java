@@ -1,10 +1,11 @@
 package main.java.model.organism;
 
+import main.java.model.engine.SimulationConfig;
 import main.java.model.engine.SimulationRandom;
 
 public class Herbivore extends Animal {
 
-    public Herbivore(int x, int y, double energy, IOrganismConfig config) {
+    public Herbivore(int x, int y, double energy, SimulationConfig config) {
         super(x, y, energy, config);
         this.viewRange = config.getHerbivoreViewRange();
         this.maxEnergy = config.getHerbivoreMaxEnergy();
@@ -46,7 +47,7 @@ public class Herbivore extends Animal {
     public Herbivore reproduce()
     {
         if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getHerbivoreBirthRate() && Organism.getCounter() < config.getMaxAnimals())
+                && SimulationRandom.nextDouble() < this.config.getHerbivoreBirthRate())
         {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);

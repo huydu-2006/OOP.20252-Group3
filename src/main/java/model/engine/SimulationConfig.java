@@ -1,42 +1,39 @@
 package main.java.model.engine;
 
-import main.java.model.organism.Carnivore;
-import main.java.model.organism.IOrganismConfig;
-
-public class SimulationConfig implements IOrganismConfig {
-    private int gridSize;
+public class SimulationConfig {
+    private int gridSize = 40;
 
     private int initialPlants;
     private int initialHerbivores;
     private int initialCarnivores;
-    private int maxHistorySize;
+    private final int maxHistorySize = 1000;
 
-    private double energyEfficiency;
-    private double energyDecayRate;
+    private final double energyEfficiency = 0.1;
+    private final double energyDecayRate = 0.003;
 
-    private double plantPhotosynthesisRate;
+    private final double plantPhotosynthesisRate = 5.0;
+    private final double plantMaxEnergy = 50;
     private double plantInitialEnergy;
-    private double plantMaxEnergy;
 
+    private final double carnivoreMaxEnergy = 100;
     private double carnivoreBirthRate;
     private double carnivoreDeathRate;
-    private double carnivoreMaxEnergy;
-    private int carnivoreViewRange;
     private double carnivoreInitialEnergy;
-    private int carnivoreMaxAge;
-    private double carnivoreReproductionEnergyThreshold;
+    private final int carnivoreViewRange = 5;
+    private final int carnivoreMaxAge = 400;
+    private final double carnivoreReproductionEnergyThreshold = 0.7;
 
+    private final double herbivoreMaxEnergy = 100;
     private double herbivoreBirthRate;
-    private double herbivoreMaxEnergy;
-    private int herbivoreViewRange;
     private double herbivoreInitialEnergy;
-    private double herbivoreReproductionEnergyThreshold;
+    private final int herbivoreViewRange = 3;
+    private final double herbivoreReproductionEnergyThreshold = 0.65;
 
-    private int movementSpeed;
-    private int offspringFollowAge;
+    private final int movementSpeed = 1;
+    private final int offspringFollowAge = 5;
 
     private double plantCapacityRatio;
-    private int plantSpawnInterval;
+    private int plantSpawnInterval = 5;
     private int plantsPerSpawn;
     private ScenarioType scenario;
 
@@ -48,30 +45,24 @@ public class SimulationConfig implements IOrganismConfig {
         applyScenarioDefaults(scenario);
     }
 
+    public SimulationConfig(ScenarioType scenario, int gridSize, double carnivoreDeathRate, int initialPlants,
+                            int initialHerbivores, int initialCarnivores, double plantCapacityRatio) throws IllegalArgumentException {
+        if (scenario == null) throw new IllegalArgumentException("Scenario cannot be null.");
+        this.scenario = scenario;
+
+        plantInitialEnergy = 0.5 * plantMaxEnergy;
+        herbivoreInitialEnergy = 0.5 * herbivoreMaxEnergy;
+        carnivoreInitialEnergy = 0.5 * carnivoreMaxEnergy;
+
+        this.gridSize = gridSize;
+        this.carnivoreDeathRate = carnivoreDeathRate;
+        this.initialPlants = initialPlants;
+        this.initialHerbivores = initialHerbivores;
+        this.initialCarnivores = initialCarnivores;
+        this.plantCapacityRatio = plantCapacityRatio;
+    }
+
     private void applyScenarioDefaults(ScenarioType scenario) {
-        gridSize = 40;
-        maxHistorySize = 1000;
-        energyEfficiency = 0.1;
-
-        movementSpeed = 1;
-        plantSpawnInterval = 5;
-        energyDecayRate = 0.003;
-
-        plantPhotosynthesisRate = 5.0;
-        plantCapacityRatio = 0.25;
-        plantMaxEnergy = 50.0;
-        herbivoreMaxEnergy = 100;
-        carnivoreMaxEnergy = 100;
-
-        herbivoreViewRange = 3;
-        carnivoreViewRange = 5;
-
-        carnivoreMaxAge = 400;
-        offspringFollowAge = 5;
-
-        herbivoreReproductionEnergyThreshold = 0.65;
-        carnivoreReproductionEnergyThreshold = 0.70;
-
         plantInitialEnergy = 0.5 * plantMaxEnergy;
         herbivoreInitialEnergy = 0.5 * herbivoreMaxEnergy;
         carnivoreInitialEnergy = 0.5 * carnivoreMaxEnergy;
@@ -84,6 +75,7 @@ public class SimulationConfig implements IOrganismConfig {
                 initialPlants = 100;
                 initialHerbivores = 20;
                 initialCarnivores = 3;
+                plantCapacityRatio = 0.25;
                 break;
 
             case OVERPOPULATION:
@@ -106,8 +98,6 @@ public class SimulationConfig implements IOrganismConfig {
                 plantCapacityRatio = 0.05;
                 plantSpawnInterval = 15;
                 break;
-            case USER_CHOICE:
-                break;
         }
         plantsPerSpawn = (int) (0.025 * getMaxPlants());
     }
@@ -117,32 +107,26 @@ public class SimulationConfig implements IOrganismConfig {
         return gridSize;
     }
 
-    @Override
     public double getHerbivoreBirthRate() {
         return herbivoreBirthRate;
     }
 
-    @Override
     public double getCarnivoreBirthRate() {
         return carnivoreBirthRate;
     }
 
-    @Override
     public double getEnergyEfficiency() {
         return energyEfficiency;
     }
 
-    @Override
     public double getEnergyDecayRate() {
         return energyDecayRate;
     }
 
-    @Override
     public int getMovementSpeed() {
         return movementSpeed;
     }
 
-    @Override
     public int getOffspringFollowAge() {
         return offspringFollowAge;
     }
@@ -163,32 +147,26 @@ public class SimulationConfig implements IOrganismConfig {
         return scenario;
     }
 
-    @Override
     public double getPlantPhotosynthesisRate() {
         return plantPhotosynthesisRate;
     }
 
-    @Override
     public int getCarnivoreViewRange() {
         return carnivoreViewRange;
     }
 
-    @Override
     public int getHerbivoreViewRange() {
         return herbivoreViewRange;
     }
 
-    @Override
     public double getPlantMaxEnergy() {
         return plantMaxEnergy;
     }
 
-    @Override
     public double getHerbivoreMaxEnergy() {
         return herbivoreMaxEnergy;
     }
 
-    @Override
     public double getCarnivoreMaxEnergy() {
         return carnivoreMaxEnergy;
     }
@@ -213,131 +191,27 @@ public class SimulationConfig implements IOrganismConfig {
         return carnivoreDeathRate;
     }
 
-    @Override
     public double getCarnivoreInitialEnergy() {
         return carnivoreInitialEnergy;
     }
 
-    @Override
     public double getHerbivoreInitialEnergy() {
         return herbivoreInitialEnergy;
     }
 
-    @Override
     public double getPlantInitialEnergy() {
         return plantInitialEnergy;
     }
 
-    @Override
     public int getCarnivoreMaxAge() {
         return carnivoreMaxAge;
     }
 
-    @Override
     public double getHerbivoreReproductionEnergyThreshold() {
         return herbivoreReproductionEnergyThreshold;
     }
 
-    @Override
     public double getCarnivoreReproductionEnergyThreshold() {
         return carnivoreReproductionEnergyThreshold;
-    }
-
-    @Override
-    public int getMaxAnimals() {
-        return (int)(getGridSize() * getGridSize() * (1 - plantCapacityRatio));
-    }
-    // Runtime-adjustable setters
-    // Each validates its range and returns false so the UI can react.
-
-    public boolean setHerbivoreBirthRate(double rate) {
-        if (rate <= 0 || rate >= 1) {
-            System.err.println("Invalid herbivore birth rate, must be between (0,1)");
-            return false;
-        }
-        this.herbivoreBirthRate = rate;
-        return true;
-    }
-
-    public boolean setCarnivoreBirthRate(double rate) {
-        if (rate <= 0 || rate >= 1) {
-            System.err.println("Invalid carnivore birth rate, must be between (0,1)");
-            return false;
-        }
-        this.carnivoreBirthRate = rate;
-        return true;
-    }
-
-    public boolean setCarnivoreDeathRate(double rate) {
-        if (rate <= 0 || rate >= 1) {
-            System.err.println("Invalid carnivore death rate, must be between (0,1)");
-            return false;
-        }
-        this.carnivoreDeathRate = rate;
-        return true;
-    }
-
-    public boolean setPlantCapacityRatio(double ratio) {
-        if (ratio <= 0 || ratio > 0.5) {
-            System.err.println("Invalid plant capacity ratio, must be between (0,0.5)");
-            return false;
-        }
-        this.plantCapacityRatio = ratio;
-        plantsPerSpawn = (int) (0.025 * getMaxPlants());
-        return true;
-    }
-
-    public boolean setGridSize(int gridSize) {
-        if (lock) {
-            System.err.println("Cannot set grid size when locked");
-            return false;
-        }
-
-        if (gridSize < 5 || gridSize > 100) {
-            System.err.println("Invalid grid size, must be between 5 and 100");
-            return false;
-        }
-        this.gridSize = gridSize;
-        return true;
-    }
-
-    public boolean setInitialPlants(int initialPlants) {
-        if (initialPlants < 0 ) {
-            System.err.println("Invalid initial plants, plants must be >= 0");
-            return false;
-        }
-        this.initialPlants = initialPlants;
-        return true;
-    }
-
-    public boolean setInitialHerbivores(int initialHerbivores) {
-        if (initialHerbivores < 0 ) {
-            System.err.println("Invalid initial herbivores, herbivores must be >= 0");
-            return false;
-        }
-        this.initialHerbivores = initialHerbivores;
-        return true;
-    }
-
-    public boolean setInitialCarnivores(int initialCarnivores) {
-        if (initialCarnivores < 0 ) {
-            System.err.println("Invalid initial carnivores, carnivores must be >= 0");
-            return false;
-        }
-        this.initialCarnivores = initialCarnivores;
-        return true;
-    }
-
-    public boolean setEnergyEfficiency(double energyEfficiency) {
-        if (energyEfficiency <= 0 || energyEfficiency >= 1) {
-            System.err.println("Invalid energy efficiency, must be between (0,1)");
-            return false;
-        }
-        this.energyEfficiency = energyEfficiency;
-        return true;
-    }
-
-    public void lockCriticalState() {
-        lock = true;
     }
 }
