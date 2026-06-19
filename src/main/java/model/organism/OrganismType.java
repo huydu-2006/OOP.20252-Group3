@@ -1,10 +1,8 @@
 package main.java.model.organism;
 
 public enum OrganismType {
-    PLANT(),
+    PLANT,
     HERBIVORE,
     CARNIVORE,
-    OMNIVORE;
-
-    String name;
+    UNDEFINE
 }

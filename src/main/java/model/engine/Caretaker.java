@@ -47,18 +47,6 @@ public class Caretaker {
         return pointer < history.size() - 1;
     }
 
-    public int getHistorySize() {
-        return history.size();
-    }
-
-    public int getPointer() {
-        return pointer;
-    }
-
-    public boolean isAtTip() {
-        return pointer == history.size() - 1;
-    }
-
     public void clear() {
         history.clear();
         pointer = -1;
