@@ -3,11 +3,7 @@ package main.java.model.engine;
 import java.util.*;
 import main.java.model.engine.factory.IOrganismFactory;
 import main.java.model.grid.Grid;
-import main.java.model.organism.Carnivore;
-import main.java.model.organism.Herbivore;
-import main.java.model.organism.IReproducible;
-import main.java.model.organism.Organism;
-import main.java.model.organism.Plant;
+import main.java.model.organism.*;
 import main.java.model.tracker.*;
 
 public class SimulationEngine {
@@ -20,7 +16,7 @@ public class SimulationEngine {
     private PopulationTracker populationTracker;
     private int ticksSinceLastPlantSpawn;
     private Caretaker caretaker;
-    public IOrganismFactory plantFactory, herbivoreFactory, carnivoreFactory;
+    private OrganismFactory organismFactory;
 
     public SimulationEngine(SimulationConfig config) throws IllegalArgumentException {
         this(config, null);
@@ -38,37 +34,7 @@ public class SimulationEngine {
         this.energyTracker = new EnergyTracker(config.getEnergyEfficiency());
         this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
         this.ticksSinceLastPlantSpawn = 0;
-        plantFactory = new IOrganismFactory() {
-            @Override
-            public Organism create(int x, int y) {
-                return new Plant(x, y, config.getPlantInitialEnergy(), config);
-            }
-
-            @Override
-            public Organism create(int x, int y, double energy) {
-                return new Plant(x, y, energy, config);
-            }
-        };
-        herbivoreFactory = new IOrganismFactory() {
-            @Override
-            public Organism create(int x, int y) {
-                return new Herbivore(x, y, config.getHerbivoreInitialEnergy(), config);
-            }
-            @Override
-            public Organism create(int x, int y, double energy) {
-                return new Herbivore(x, y, energy, config);
-            }
-        };
-        carnivoreFactory = new IOrganismFactory() {
-            @Override
-            public Organism create(int x, int y) {
-                return new Carnivore(x, y, config.getCarnivoreInitialEnergy(), config);
-            }
-            @Override
-            public Organism create(int x, int y, double energy) {
-                return new Carnivore(x, y, energy, config);
-            }
-        };
+        this.organismFactory = new OrganismFactory(config);
 
         spawnInitialOrganisms();
         populationTracker.update(grid.getOrganisms());
@@ -174,7 +140,7 @@ public class SimulationEngine {
         return tick;
     }
 
-    private void spawnOrganisms(int count, IOrganismFactory organismFactory) {
+    private void spawnOrganisms(int count, OrganismType organismType) {
         for (int i = 0; i < count; i++) {
             int[] position = grid.findRandomEmptyPosition();
             if (position == null) {
@@ -183,14 +149,14 @@ public class SimulationEngine {
 
             int x = position[0];
             int y = position[1];
-            grid.placeOrganism(x, y, organismFactory.create(x, y));
+            grid.placeOrganism(x, y, organismFactory.createOrganism(organismType, x, y, 0));
         }
     }
 
     private void spawnInitialOrganisms() {
-        spawnOrganisms(config.getInitialPlants(), plantFactory);
-        spawnOrganisms(config.getInitialHerbivores(), herbivoreFactory);
-        spawnOrganisms(config.getInitialCarnivores(), carnivoreFactory);
+        spawnOrganisms(config.getInitialPlants(), OrganismType.PLANT);
+        spawnOrganisms(config.getInitialHerbivores(), OrganismType.HERBIVORE);
+        spawnOrganisms(config.getInitialCarnivores(), OrganismType.CARNIVORE);
     }
 
     private void spawnPlants() {
@@ -204,8 +170,7 @@ public class SimulationEngine {
 
         if (currentPlantCount >= config.getMaxPlants()) return;
         int toSpawn = Math.min(config.getPlantsPerSpawn(), config.getMaxPlants() - currentPlantCount);
-        spawnOrganisms(toSpawn,
-            plantFactory);
+        spawnOrganisms(toSpawn, OrganismType.PLANT);
 
         ticksSinceLastPlantSpawn = 0;
     }
@@ -228,7 +193,7 @@ public class SimulationEngine {
         List<EntityData> entityList = new ArrayList<>();
         for (Organism org : grid.getOrganisms()) {
             entityList.add(new EntityData(
-                org.getClass().getSimpleName(),
+                org.getOrganismType(),
                 org.getX(), org.getY(), org.getEnergy(), org.getAge()));
         }
 
@@ -249,15 +214,9 @@ public class SimulationEngine {
 
     private void restoreFromMemento(EcosystemSnapshot memento) throws IllegalStateException{
         grid.clearOrganisms();
-        Organism.setCounter(memento.organismCounter);
 
         for (EntityData e : memento.entities) {
-            Organism org = switch (e.type()) {
-                case "Plant" -> plantFactory.create(e.x, e.y,  e.energy);
-                case "Herbivore" -> herbivoreFactory.create(e.x, e.y,  e.energy);
-                case "Carnivore" -> carnivoreFactory.create(e.x, e.y,  e.energy);
-                default -> throw new IllegalStateException("Unknown type: " + e.type());
-            };
+            Organism org = organismFactory.createOrganism(e.organismType, e.x, e.y, e.energy);
             org.setAge(e.age());
             grid.placeOrganism(e.x(), e.y(), org);
         }
@@ -273,12 +232,11 @@ public class SimulationEngine {
             memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
     }
 
-    public record EntityData(String type, int x, int y, double energy, int age) {}
+    public record EntityData(OrganismType organismType, int x, int y, double energy, int age) {}
 
     public static class EcosystemSnapshot {
         private final int tick;
         private final int ticksSinceLastPlantSpawn;
-        private final int organismCounter;
         private final List<EntityData> entities;
         private final List<Integer> plantHistory;
         private final List<Integer> herbivoreHistory;
@@ -295,7 +253,6 @@ public class SimulationEngine {
                 double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
             this.tick = tick;
             this.ticksSinceLastPlantSpawn = ticksSinceLastPlantSpawn;
-            this.organismCounter = organismCounter;
             this.entities = List.copyOf(entities);
             this.plantHistory = List.copyOf(plantHistory);
             this.herbivoreHistory = List.copyOf(herbivoreHistory);
