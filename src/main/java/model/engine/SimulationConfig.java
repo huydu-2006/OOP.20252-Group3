@@ -39,9 +39,11 @@ public class SimulationConfig {
 
     private boolean lock = false;
 
-    public SimulationConfig(ScenarioType scenario) throws IllegalArgumentException {
+    public SimulationConfig(ScenarioType scenario,int gridSize) throws IllegalArgumentException {
         if (scenario == null) throw new IllegalArgumentException("Scenario cannot be null.");
         this.scenario = scenario;
+        this.gridSize = gridSize;
+        this.plantsPerSpawn = (int) (0.025 * getMaxPlants());
         applyScenarioDefaults(scenario);
     }
 

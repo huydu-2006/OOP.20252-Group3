@@ -15,52 +15,37 @@ public class Controller {
     private Timer timer;
     private SimulationConfig modelConfig;
 
-    private double baseCarnBirth;
-    private double baseHerbBirth;
-
     public Controller(SimulationScreen view, main.java.view.config.SimulationConfig viewConfig) {
         this.view = view;
-        this.viewConfig = viewConfig;
-
-        initModel();
+        initModel(viewConfig);
         initTimer();
         bindControls();
-
         refreshView();
     }
 
-    private void initModel() {
-        ScenarioType scenarioType = ScenarioType.BALANCED;
+    private void initModel(main.java.view.config.SimulationConfig viewConfig) {
+        ScenarioType scenarioType = parseScenario(viewConfig.getScenarioType());
 
-        if ("Overpopulation".equalsIgnoreCase(viewConfig.getScenarioType())) {
-            scenarioType = ScenarioType.OVERPOPULATION;
-        } else if ("Extinction".equalsIgnoreCase(viewConfig.getScenarioType())) {
-            scenarioType = ScenarioType.EXTINCTION;
-        } else if ("Custom".equalsIgnoreCase(viewConfig.getScenarioType())) {
-            scenarioType = ScenarioType.USER_CHOICE;
+       if(scenarioType == ScenarioType.USER_CHOICE){
+        this.modelConfig = new SimulationConfig(
+            scenarioType,
+            viewConfig.getGridSize(),
+            viewConfig.getCarnivoreDeathRate(),
+            viewConfig.getPlantCount(),
+            viewConfig.getHerbivoreCount(),
+            viewConfig.getCarnivoreCount(),
+            viewConfig.getPlantCapacityRatio()
+
+        );
+        }else{
+            this.modelConfig = new SimulationConfig(scenarioType, viewConfig.getGridSize());
         }
+        this.engine = new SimulationEngine(this.modelConfig);
 
-        this.modelConfig = new SimulationConfig(scenarioType);
-
-        this.modelConfig.setGridSize(viewConfig.getGridSize());
-
-        if (scenarioType == ScenarioType.USER_CHOICE) {
-            this.modelConfig.setInitialPlants(viewConfig.getPlantCount());
-            this.modelConfig.setInitialHerbivores(viewConfig.getHerbivoreCount());
-            this.modelConfig.setInitialCarnivores(viewConfig.getCarnivoreCount());
-            this.modelConfig.setPlantCapacityRatio(viewConfig.getPlantCapacityRatio());
-            this.modelConfig.setHerbivoreBirthRate(viewConfig.getHerbivoreBirthRate());
-            this.modelConfig.setCarnivoreBirthRate(viewConfig.getCarnivoreBirthRate());
-            this.modelConfig.setCarnivoreDeathRate(viewConfig.getCarnivoreDeathRate());
-            this.modelConfig.setEnergyEfficiency(viewConfig.getEnergyEfficiency());
-        }
-        this.baseCarnBirth=modelConfig.getCarnivoreBirthRate();
-        this.baseHerbBirth=modelConfig.getHerbivoreBirthRate();
-        this.engine = new SimulationEngine(modelConfig);
-    }
+       }
 
     private void initTimer() {
-        timer = new Timer(500, e -> stepSimulation());
+        timer = new Timer(500, e -> stepSimulation());  
     }
 
     private void bindControls() {
@@ -138,12 +123,6 @@ public class Controller {
         int speed = view.getRuntimeSettingsPanel().getSpeed();
         int delay = Math.max(100, 1100 - (speed * 100));
         timer.setDelay(delay);
-
-        double birthMult = view.getRuntimeSettingsPanel().getBirthRate();
-
-        double infinitesimal = 1e-9;
-        modelConfig.setHerbivoreBirthRate(Math.clamp(baseHerbBirth * birthMult, 0 + infinitesimal, 1 - infinitesimal));
-        modelConfig.setCarnivoreBirthRate(Math.clamp(baseCarnBirth * birthMult, 0 + infinitesimal, 1 - infinitesimal));
     }
 
     private void refreshView() {
@@ -167,5 +146,11 @@ public class Controller {
         double carnivoreEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
 
         view.getEnergyPanel().onEnergyUpdated(plantEnergy, herbivoreEnergy, carnivoreEnergy, engine.getTick());
+    }
+    private ScenarioType parseScenario(String type) {
+        if ("Overpopulation".equalsIgnoreCase(type)) return ScenarioType.OVERPOPULATION;
+        if ("Extinction".equalsIgnoreCase(type)) return ScenarioType.EXTINCTION;
+        if ("Custom".equalsIgnoreCase(type)) return ScenarioType.USER_CHOICE;
+        return ScenarioType.BALANCED;
     }
 }
