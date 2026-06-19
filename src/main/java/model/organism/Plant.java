@@ -6,7 +6,7 @@ public class Plant extends Organism implements IEdible {
     private double photosynthesisRate;
 
     public Plant(int x, int y, double energy, SimulationConfig config){
-        super(x, y, energy, config);
+        super(x, y, energy, config, OrganismType.PLANT);
         this.photosynthesisRate = config.getPlantPhotosynthesisRate();
         this.maxEnergy = config.getPlantMaxEnergy();
     }
@@ -22,7 +22,7 @@ public class Plant extends Organism implements IEdible {
     }
 
     public void photosynthesize(){
-        this.setEnergy(Math.min(this.getEnergy()+photosynthesisRate, this.maxEnergy));
+        this.energy=(Math.min(this.getEnergy()+photosynthesisRate, this.maxEnergy));
     }
 
     @Override
