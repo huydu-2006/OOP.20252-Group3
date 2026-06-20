@@ -14,6 +14,7 @@ public class Carnivore extends Animal {
         this.maxAge = config.getCarnivoreMaxAge();
         this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
         this.energyEfficiency = config.getEnergyEfficiency();
+        this.birthRate = config.getCarnivoreBirthRate();
     }
 
     @Override
@@ -54,21 +55,7 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    public Carnivore reproduce() {
-        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate())
-        {
-            if (this.grid == null) return null;
-            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
-            if (emptyNeighbors.isEmpty()) return null;
-
-            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
-            
-            this.energy -= this.maxEnergy * 0.3;
-            Carnivore offspring = new Carnivore(targetCell.getX(), targetCell.getY(), config.getCarnivoreInitialEnergy(), this.config);
-            offspring.setParent(this);
-            return offspring;
-        }
-        return null;
+    protected Animal createOffspring(int x, int y) {
+        return new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config);
     }
 }

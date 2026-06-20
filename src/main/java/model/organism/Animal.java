@@ -15,6 +15,8 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected double energyEfficiency;
     protected double energyDecayRate;
     protected Animal parent;
+    protected double birthRate;
+
 
     public Animal(int x, int y, double energy, SimulationConfig config)
     {
@@ -155,4 +157,30 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
             die();
         }
     }
+
+    @Override
+    public Animal reproduce() {
+        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
+                && SimulationRandom.nextDouble() < this.birthRate) {
+            
+            if (this.grid == null) return null;
+            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
+            if (emptyNeighbors.isEmpty()) return null;
+
+            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
+            
+            this.energy -= this.maxEnergy * 0.3; 
+            
+            Animal offspring = createOffspring(targetCell.getX(), targetCell.getY());
+            
+            if (offspring != null) {
+                offspring.setParent(this);
+            }
+            
+            return offspring;
+        }
+        return null;
+    }
+
+    protected abstract Animal createOffspring(int x, int y);
 }
