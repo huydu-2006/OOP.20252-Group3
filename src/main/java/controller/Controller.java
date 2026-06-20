@@ -2,8 +2,12 @@ package main.java.controller;
 
 import javax.swing.JOptionPane;
 import javax.swing.Timer;
-import main.java.model.engine.ScenarioType;
-import main.java.model.engine.SimulationConfig;
+import main.java.model.config.BaseAnimalParams;
+import main.java.model.config.CarnivoreParams;
+import main.java.model.config.HerbivoreParams;
+import main.java.model.config.PlantParams;
+import main.java.model.config.ScenarioType;
+import main.java.model.config.SimulationConfig;
 import main.java.model.engine.SimulationEngine;
 import main.java.model.tracker.EnergyTracker;
 import main.java.view.screens.SimulationScreen;
@@ -26,23 +30,44 @@ public class Controller {
     private void initModel(main.java.view.config.SimulationConfig viewConfig) {
         ScenarioType scenarioType = parseScenario(viewConfig.getScenarioType());
 
-       if(scenarioType == ScenarioType.USER_CHOICE){
-        this.modelConfig = new SimulationConfig(
-            scenarioType,
-            viewConfig.getGridSize(),
-            viewConfig.getCarnivoreDeathRate(),
-            viewConfig.getPlantCount(),
-            viewConfig.getHerbivoreCount(),
-            viewConfig.getCarnivoreCount(),
-            viewConfig.getPlantCapacityRatio()
+        if (scenarioType == ScenarioType.USER_CHOICE) {
+            PlantParams plantParams = PlantParams.withHalfInitialEnergy(
+                PlantParams.DEFAULT_PHOTOSYNTHESIS_RATE,
+                PlantParams.DEFAULT_MAX_ENERGY);
 
-        );
-        }else{
+            HerbivoreParams herbivoreParams = HerbivoreParams.withHalfInitialEnergy(
+                HerbivoreParams.DEFAULT_MAX_ENERGY,
+                HerbivoreParams.DEFAULT_VIEW_RANGE,
+                HerbivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
+                viewConfig.getHerbivoreBirthRate());
+
+            CarnivoreParams carnivoreParams = CarnivoreParams.withHalfInitialEnergy(
+                CarnivoreParams.DEFAULT_MAX_ENERGY,
+                CarnivoreParams.DEFAULT_VIEW_RANGE,
+                CarnivoreParams.DEFAULT_MAX_AGE,
+                CarnivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
+                viewConfig.getCarnivoreBirthRate(),
+                viewConfig.getCarnivoreDeathRate());
+
+            BaseAnimalParams animalParams = new BaseAnimalParams(
+                BaseAnimalParams.DEFAULT_MOVEMENT_SPEED,
+                BaseAnimalParams.DEFAULT_ENERGY_DECAY_RATE,
+                BaseAnimalParams.DEFAULT_OFFSPRING_FOLLOW_AGE,
+                viewConfig.getEnergyEfficiency());
+
+            this.modelConfig = new SimulationConfig(
+                viewConfig.getGridSize(),
+                    plantParams, herbivoreParams, carnivoreParams, animalParams,
+                viewConfig.getPlantCount(),
+                viewConfig.getHerbivoreCount(),
+                viewConfig.getCarnivoreCount(),
+                viewConfig.getPlantCapacityRatio(),
+                    5);
+        } else {
             this.modelConfig = new SimulationConfig(scenarioType, viewConfig.getGridSize());
         }
         this.engine = new SimulationEngine(this.modelConfig);
-
-       }
+    }
 
     private void initTimer() {
         timer = new Timer(500, e -> stepSimulation());  
