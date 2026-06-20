@@ -1,7 +1,8 @@
 package main.java.model.engine;
 
 import java.util.*;
-import main.java.model.engine.factory.IOrganismFactory;
+
+import main.java.model.config.SimulationConfig;
 import main.java.model.grid.Grid;
 import main.java.model.organism.*;
 import main.java.model.tracker.*;
@@ -176,14 +177,14 @@ public class SimulationEngine {
     }
 
     public boolean undo() {
-        if (!caretaker.canUndo()) return false;
+        if (isRunning() || !caretaker.canUndo()) return false;
         EcosystemSnapshot memento = caretaker.undo();
         restoreFromMemento(memento);
         return true;
     }
 
     public boolean redo() {
-        if (!caretaker.canRedo()) return false;
+        if (isRunning() || !caretaker.canRedo()) return false;
         EcosystemSnapshot memento = caretaker.redo();
         restoreFromMemento(memento);
         return true;
@@ -207,7 +208,7 @@ public class SimulationEngine {
         double herbE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
         double carnE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
 
-        return new EcosystemSnapshot(tick, ticksSinceLastPlantSpawn, Organism.getCounter(),
+        return new EcosystemSnapshot(tick, ticksSinceLastPlantSpawn,
             entityList, plantHist, herbHist, carnHist, tick, energyLog,
             plantE, herbE, carnE);
     }
@@ -247,7 +248,7 @@ public class SimulationEngine {
         private final double totalHerbivoreEnergy;
         private final double totalCarnivoreEnergy;
 
-        private EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn, int organismCounter,
+        private EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn,
                 List<EntityData> entities, List<Integer> plantHistory, List<Integer> herbivoreHistory,
                 List<Integer> carnivoreHistory, int populationTrackerTick, List<Double> energyFlowLog,
                 double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {

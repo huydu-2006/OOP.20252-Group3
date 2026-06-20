@@ -1,14 +1,14 @@
 package main.java.model.organism;
 
-import main.java.model.engine.SimulationConfig;
+import main.java.model.config.PlantParams;
 
 public class Plant extends Organism implements IEdible {
     private double photosynthesisRate;
 
-    public Plant(int x, int y, double energy, SimulationConfig config){
-        super(x, y, energy, config, OrganismType.PLANT);
-        this.photosynthesisRate = config.getPlantPhotosynthesisRate();
-        this.maxEnergy = config.getPlantMaxEnergy();
+    public Plant(int x, int y, double energy, PlantParams plantParams) {
+        super(x, y, energy, OrganismType.PLANT);
+        this.photosynthesisRate = plantParams.photosynthesisRate();
+        this.maxEnergy = plantParams.maxEnergy();
     }
 
     @Override
