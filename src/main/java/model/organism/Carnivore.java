@@ -3,6 +3,7 @@ package main.java.model.organism;
 import main.java.model.config.BaseAnimalParams;
 import main.java.model.config.CarnivoreParams;
 import main.java.model.engine.SimulationRandom;
+import main.java.model.grid.IGridRead;
 
 public class Carnivore extends Animal {
 
@@ -10,8 +11,9 @@ public class Carnivore extends Animal {
     private int maxAge;
 
     public Carnivore(int x, int y, double energy,
-                     CarnivoreParams carnivoreParams, BaseAnimalParams animalParams) {
-        super(x, y, energy, animalParams, OrganismType.CARNIVORE);
+                     IGridRead grid, CarnivoreParams carnivoreParams,
+                     BaseAnimalParams animalParams) {
+        super(x, y, energy, animalParams, grid, OrganismType.CARNIVORE);
         this.carnivoreParams = carnivoreParams;
         this.maxAge = carnivoreParams.maxAge();
         this.viewRange = carnivoreParams.viewRange();
@@ -68,8 +70,8 @@ public class Carnivore extends Animal {
             
             this.energy -= this.maxEnergy * 0.3;
             Carnivore offspring = new Carnivore(
-                targetCell.getX(), targetCell.getY(),
-                carnivoreParams.initialEnergy(), carnivoreParams, animalParams);
+                targetCell[0], targetCell[1],
+                carnivoreParams.initialEnergy(), grid, carnivoreParams, animalParams);
             offspring.setParent(this);
             return offspring;
         }

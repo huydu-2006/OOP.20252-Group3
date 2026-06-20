@@ -16,7 +16,7 @@ public class SimulationEngine {
     private EnergyTracker energyTracker;
     private PopulationTracker populationTracker;
     private int ticksSinceLastPlantSpawn;
-    private Caretaker caretaker;
+    private SimulationHistory history;
     private OrganismFactory organismFactory;
 
     public SimulationEngine(SimulationConfig config) throws IllegalArgumentException {
@@ -35,18 +35,18 @@ public class SimulationEngine {
         this.energyTracker = new EnergyTracker(config.getEnergyEfficiency());
         this.populationTracker = new PopulationTracker(config.getMaxHistorySize());
         this.ticksSinceLastPlantSpawn = 0;
-        this.organismFactory = new OrganismFactory(config);
+        this.organismFactory = new OrganismFactory(grid, config);
 
         spawnInitialOrganisms();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
-        this.caretaker = new Caretaker(config.getMaxHistorySize());
-        caretaker.push(createMemento());
+        this.history = new SimulationHistory(grid, config.getMaxHistorySize());
+        history.capture(tick, ticksSinceLastPlantSpawn, populationTracker, energyTracker);
     }
 
     public boolean step() {
         List<Organism> organisms = new ArrayList<>(grid.getOrganisms());
-        Collections.shuffle(organisms, SimulationRandom.getRandom());
+        SimulationRandom.shuffle(organisms);
 
         List<Organism> newOffspring = new ArrayList<>();
 
@@ -98,7 +98,7 @@ public class SimulationEngine {
         spawnPlants();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
-        caretaker.push(createMemento());
+        history.capture(tick, ticksSinceLastPlantSpawn, populationTracker, energyTracker);
         return true;
     }
 
@@ -122,7 +122,7 @@ public class SimulationEngine {
         return running;
     }
 
-    public boolean reset() {
+    public void reset() {
         grid.clearOrganisms();
         populationTracker.reset();
         energyTracker.reset();
@@ -132,9 +132,8 @@ public class SimulationEngine {
         spawnInitialOrganisms();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
-        caretaker.clear();
-        caretaker.push(createMemento());
-        return true;
+        history.clear();
+        history.capture(tick, ticksSinceLastPlantSpawn, populationTracker, energyTracker);
     }
 
     public int getTick() {
@@ -164,7 +163,7 @@ public class SimulationEngine {
         if (ticksSinceLastPlantSpawn < config.getPlantSpawnInterval()) return;
         int currentPlantCount = 0;
         for (Organism org : grid.getOrganisms()) {
-            if (org instanceof Plant) {
+            if (org.getOrganismType() == OrganismType.PLANT) {
                 currentPlantCount++;
             }
         }
@@ -177,93 +176,21 @@ public class SimulationEngine {
     }
 
     public boolean undo() {
-        if (isRunning() || !caretaker.canUndo()) return false;
-        EcosystemSnapshot memento = caretaker.undo();
-        restoreFromMemento(memento);
+        if (isRunning() || !history.canUndo()) return false;
+        SimulationHistory.EcosystemSnapshot memento = history.undo();
+        history.restoreFromMemento(memento, grid, organismFactory, populationTracker, energyTracker);
+        this.tick = memento.tick();
+        this.ticksSinceLastPlantSpawn = memento.ticksSinceLastPlantSpawn();
         return true;
     }
 
     public boolean redo() {
-        if (isRunning() || !caretaker.canRedo()) return false;
-        EcosystemSnapshot memento = caretaker.redo();
-        restoreFromMemento(memento);
+        if (isRunning() || !history.canRedo()) return false;
+        SimulationHistory.EcosystemSnapshot memento = history.redo();
+        history.restoreFromMemento(memento, grid, organismFactory, populationTracker, energyTracker);
+        this.tick = memento.tick();
+        this.ticksSinceLastPlantSpawn = memento.ticksSinceLastPlantSpawn();
         return true;
-    }
-
-    private EcosystemSnapshot createMemento() {
-        List<EntityData> entityList = new ArrayList<>();
-        for (Organism org : grid.getOrganisms()) {
-            entityList.add(new EntityData(
-                org.getOrganismType(),
-                org.getX(), org.getY(), org.getEnergy(), org.getAge()));
-        }
-
-        List<Integer> plantHist =  populationTracker.getPlantHistory();
-        List<Integer> herbHist =  populationTracker.getHerbivoreHistory();
-        List<Integer> carnHist =  populationTracker.getCarnivoreHistory();
-        int tick =  getTick();
-
-        List<Double> energyLog = energyTracker.getEnergyFlowLog();
-        double plantE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_PLANT);
-        double herbE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
-        double carnE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
-
-        return new EcosystemSnapshot(tick, ticksSinceLastPlantSpawn,
-            entityList, plantHist, herbHist, carnHist, tick, energyLog,
-            plantE, herbE, carnE);
-    }
-
-    private void restoreFromMemento(EcosystemSnapshot memento) throws IllegalStateException{
-        grid.clearOrganisms();
-
-        for (EntityData e : memento.entities) {
-            Organism org = organismFactory.createOrganism(e.organismType, e.x, e.y, e.energy);
-            org.setAge(e.age());
-            grid.placeOrganism(e.x(), e.y(), org);
-        }
-
-        this.tick = memento.tick;
-        this.ticksSinceLastPlantSpawn = memento.ticksSinceLastPlantSpawn;
-
-        populationTracker.restoreState(
-            memento.plantHistory, memento.herbivoreHistory,
-            memento.carnivoreHistory, memento.populationTrackerTick);
-        energyTracker.restoreState(
-            memento.energyFlowLog, memento.totalPlantEnergy,
-            memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
-    }
-
-    public record EntityData(OrganismType organismType, int x, int y, double energy, int age) {}
-
-    public static class EcosystemSnapshot {
-        private final int tick;
-        private final int ticksSinceLastPlantSpawn;
-        private final List<EntityData> entities;
-        private final List<Integer> plantHistory;
-        private final List<Integer> herbivoreHistory;
-        private final List<Integer> carnivoreHistory;
-        private final int populationTrackerTick;
-        private final List<Double> energyFlowLog;
-        private final double totalPlantEnergy;
-        private final double totalHerbivoreEnergy;
-        private final double totalCarnivoreEnergy;
-
-        private EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn,
-                List<EntityData> entities, List<Integer> plantHistory, List<Integer> herbivoreHistory,
-                List<Integer> carnivoreHistory, int populationTrackerTick, List<Double> energyFlowLog,
-                double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
-            this.tick = tick;
-            this.ticksSinceLastPlantSpawn = ticksSinceLastPlantSpawn;
-            this.entities = List.copyOf(entities);
-            this.plantHistory = List.copyOf(plantHistory);
-            this.herbivoreHistory = List.copyOf(herbivoreHistory);
-            this.carnivoreHistory = List.copyOf(carnivoreHistory);
-            this.populationTrackerTick = populationTrackerTick;
-            this.energyFlowLog = List.copyOf(energyFlowLog);
-            this.totalPlantEnergy = totalPlantEnergy;
-            this.totalHerbivoreEnergy = totalHerbivoreEnergy;
-            this.totalCarnivoreEnergy = totalCarnivoreEnergy;
-        }
     }
 
     public Grid getGrid() {

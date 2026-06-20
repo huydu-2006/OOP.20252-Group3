@@ -6,7 +6,7 @@ import main.java.model.engine.SimulationRandom;
 
 import static java.lang.Math.abs;
 
-public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid, IDependent, ISensor, IEdible {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, IDependent, ISensor, IEdible {
 
     protected IGridRead grid;
     protected final BaseAnimalParams animalParams;
@@ -18,9 +18,10 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected Animal parent;
 
     public Animal(int x, int y, double energy, BaseAnimalParams animalParams,
-                  OrganismType organismType) {
+                  IGridRead gird, OrganismType organismType) {
         super(x, y, energy, organismType);
         this.animalParams = animalParams;
+        this.grid = gird;
         this.speed = animalParams.movementSpeed();
         this.energyEfficiency = animalParams.energyEfficiency();
         this.energyDecayRate = animalParams.energyDecayRate();
@@ -56,11 +57,6 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (shouldFollowParent()) {
             move(this.parent);
         }
-    }
-
-    @Override
-    public void setGrid(IGridRead grid) {
-        this.grid = grid;
     }
 
     @Override
