@@ -102,11 +102,6 @@ public class Grid implements IGridRead {
         return cells[x][y].getOrganisms();
     }
 
-    @Override
-    public int getGridSize() {
-        return this.size;
-    }
-
     public List<Organism> getOrganisms() {
         return List.copyOf(organisms);
     }

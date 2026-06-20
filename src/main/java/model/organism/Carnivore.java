@@ -1,24 +1,27 @@
 package main.java.model.organism;
 
-import main.java.model.engine.SimulationConfig;
+import main.java.model.config.BaseAnimalParams;
+import main.java.model.config.CarnivoreParams;
 import main.java.model.engine.SimulationRandom;
 
 public class Carnivore extends Animal {
 
+    private final CarnivoreParams carnivoreParams;
     private int maxAge;
 
-    public Carnivore(int x, int y, double energy, SimulationConfig config) {
-        super(x, y, energy, config);
-        this.viewRange = config.getCarnivoreViewRange();
-        this.maxEnergy = config.getCarnivoreMaxEnergy();
-        this.maxAge = config.getCarnivoreMaxAge();
-        this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
-        this.energyEfficiency = config.getEnergyEfficiency();
+    public Carnivore(int x, int y, double energy,
+                     CarnivoreParams carnivoreParams, BaseAnimalParams animalParams) {
+        super(x, y, energy, animalParams, OrganismType.CARNIVORE);
+        this.carnivoreParams = carnivoreParams;
+        this.maxAge = carnivoreParams.maxAge();
+        this.viewRange = carnivoreParams.viewRange();
+        this.maxEnergy = carnivoreParams.maxEnergy();
+        this.reproductionEnergyThreshold = carnivoreParams.reproductionEnergyThreshold();
     }
 
     @Override
     public void update() {
-        if (this.age >= this.maxAge && SimulationRandom.nextDouble() < this.config.getCarnivoreDeathRate()) {
+        if (this.age >= maxAge && SimulationRandom.nextDouble() < carnivoreParams.deathRate()) {
             die();
         }
         super.update();
@@ -56,8 +59,7 @@ public class Carnivore extends Animal {
     @Override
     public Carnivore reproduce() {
         if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate())
-        {
+                && SimulationRandom.nextDouble() < carnivoreParams.birthRate()) {
             if (this.grid == null) return null;
             var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
             if (emptyNeighbors.isEmpty()) return null;
@@ -65,7 +67,9 @@ public class Carnivore extends Animal {
             var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
             
             this.energy -= this.maxEnergy * 0.3;
-            Carnivore offspring = new Carnivore(targetCell.getX(), targetCell.getY(), config.getCarnivoreInitialEnergy(), this.config);
+            Carnivore offspring = new Carnivore(
+                targetCell.getX(), targetCell.getY(),
+                carnivoreParams.initialEnergy(), carnivoreParams, animalParams);
             offspring.setParent(this);
             return offspring;
         }

@@ -1,8 +1,6 @@
 package test.main.java.model.engine;
 
 import main.java.model.engine.SimulationEngine;
-import main.java.model.engine.ScenarioType;
-import main.java.model.engine.SimulationConfig;
 import main.java.model.tracker.PopulationTracker;
 
 public class TestSimulationEngine {
