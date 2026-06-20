@@ -3,14 +3,16 @@ package main.java.model.organism;
 import main.java.model.config.BaseAnimalParams;
 import main.java.model.config.HerbivoreParams;
 import main.java.model.engine.SimulationRandom;
+import main.java.model.grid.IGridRead;
 
 public class Herbivore extends Animal {
 
     private final HerbivoreParams herbivoreParams;
 
     public Herbivore(int x, int y, double energy,
-                     HerbivoreParams herbivoreParams, BaseAnimalParams animalParams) {
-        super(x, y, energy, animalParams, OrganismType.HERBIVORE);
+                     IGridRead grid, HerbivoreParams herbivoreParams,
+                     BaseAnimalParams animalParams) {
+        super(x, y, energy, animalParams, grid, OrganismType.HERBIVORE);
         this.herbivoreParams = herbivoreParams;
         this.viewRange = herbivoreParams.viewRange();
         this.maxEnergy = herbivoreParams.maxEnergy();
@@ -60,8 +62,8 @@ public class Herbivore extends Animal {
 
             this.energy -= this.maxEnergy * 0.3;
             Herbivore offspring = new Herbivore(
-                targetCell.getX(), targetCell.getY(),
-                herbivoreParams.initialEnergy(), herbivoreParams, this.animalParams);
+                targetCell[0], targetCell[1],
+                herbivoreParams.initialEnergy(), grid, herbivoreParams, this.animalParams);
             offspring.setParent(this);
             return offspring;
         }

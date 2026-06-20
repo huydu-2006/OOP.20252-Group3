@@ -1,10 +1,11 @@
 package main.java.model.engine;
 
 import java.util.Random;
-
-/*
-    A class using singeleton pattern for purpose of synchronizing random generator of
-    entire program
+import java.util.List;
+import java.util.Collections;
+/**
+    * A class using singeleton pattern for purpose of synchronizing random generator of
+    * entire program
  */
 public final class SimulationRandom {
     private static Random random = new Random();
@@ -24,7 +25,7 @@ public final class SimulationRandom {
         return random.nextInt(bound);
     }
 
-    public static Random getRandom() {
-        return random;
+    public static void shuffle(List<?> lst) {
+        Collections.shuffle(lst, random);
     }
 }
