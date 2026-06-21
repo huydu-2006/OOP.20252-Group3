@@ -1,6 +1,6 @@
 package main.java.view.simulation;
 
-import main.java.model.grid.Grid;
+import main.java.model.grid.IGridRead;
 import main.java.model.organism.Carnivore;
 import main.java.model.organism.Herbivore;
 import main.java.model.organism.Organism;
@@ -36,7 +36,7 @@ public class GridView extends JPanel {
         }
     }
 
-    public void renderGrid(Grid grid) {
+    public void renderGrid(IGridRead grid) {
         clearCells();
 
         for (Organism organism : grid.getOrganisms()) {

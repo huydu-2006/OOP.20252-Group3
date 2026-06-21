@@ -4,6 +4,7 @@ import java.util.*;
 
 import main.java.model.config.SimulationConfig;
 import main.java.model.grid.Grid;
+import main.java.model.grid.IGridRead;
 import main.java.model.organism.*;
 import main.java.model.tracker.*;
 
@@ -193,7 +194,7 @@ public class SimulationEngine {
         return true;
     }
 
-    public Grid getGrid() {
+    public IGridRead getGrid() {
         return grid;
     }
 
