@@ -27,4 +27,13 @@ public class OrganismFactory {
             case OrganismType.UNDEFINE  -> null;
         };
     }
+
+    public Organism createOrganism(OrganismType organismType, int x, int y) {
+        return switch (organismType) {
+            case OrganismType.PLANT     -> new Plant(x, y, plantParams.initialEnergy(), plantParams);
+            case OrganismType.HERBIVORE -> new Herbivore(x, y, herbivoreParams.initialEnergy(), grid, herbivoreParams, animalParams);
+            case OrganismType.CARNIVORE -> new Carnivore(x, y, carnivoreParams.initialEnergy(), grid, carnivoreParams, animalParams);
+            case OrganismType.UNDEFINE  -> null;
+        };
+    }
 }

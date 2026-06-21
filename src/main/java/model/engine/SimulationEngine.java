@@ -149,7 +149,7 @@ public class SimulationEngine {
 
             int x = position[0];
             int y = position[1];
-            grid.placeOrganism(x, y, organismFactory.createOrganism(organismType, x, y, 0));
+            grid.placeOrganism(x, y, organismFactory.createOrganism(organismType, x, y));
         }
     }
 

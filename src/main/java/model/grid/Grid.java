@@ -2,7 +2,6 @@ package main.java.model.grid;
 
 import java.util.ArrayList;
 import java.util.List;
-import main.java.model.organism.ISetGrid;
 import main.java.model.organism.Organism;
 import main.java.model.engine.SimulationRandom;
 
@@ -47,9 +46,6 @@ public class Grid implements IGridRead {
         }
         grid[x][y] = organism;
         organisms.add(organism);
-        if (organism instanceof ISetGrid) {
-            ((ISetGrid) organism).setGrid(this);
-        }
         return true;
     }
 

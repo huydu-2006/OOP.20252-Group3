@@ -137,7 +137,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (target instanceof IEdible) {
             IEdible food = (IEdible) target;
             double energyGained = food.getEnergyValue() * this.energyEfficiency;
-            this.setEnergy(this.getEnergy() + energyGained);
+            this.energy += energyGained;
             food.consumed();
         }
     }
