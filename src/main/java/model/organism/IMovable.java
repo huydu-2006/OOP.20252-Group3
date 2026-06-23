@@ -1,6 +1,6 @@
 package main.java.model.organism;
 
-public interface IMovable extends ISetGrid{
+public interface IMovable {
     void move();
     void move(Organism target);
 }

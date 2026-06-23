@@ -4,15 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Caretaker {
-    private final List<SimulationEngine.EcosystemSnapshot> history = new ArrayList<>();
+    private final List<SimulationHistory.EcosystemSnapshot> history = new ArrayList<>();
     private int pointer = -1;
-    private final int MAX_HISTORY;
+    private final int maxHistory;
 
     public Caretaker(int historySize) {
-        MAX_HISTORY =  historySize;
+        maxHistory =  historySize;
     }
 
-    public void push(SimulationEngine.EcosystemSnapshot snapshot) {
+    public void push(SimulationHistory.EcosystemSnapshot snapshot) {
+        // flush upper snapshot (create new branch of history)
         if (history.size() > pointer + 1) {
             while (history.size() > pointer + 1) {
                 history.removeLast();
@@ -21,19 +22,19 @@ public class Caretaker {
         history.add(snapshot);
         pointer = history.size() - 1;
         // dealing out of bound memory
-        if (history.size() > MAX_HISTORY) {
+        if (history.size() > maxHistory) {
             history.removeFirst();
             pointer = history.size() - 1;
         }
     }
 
-    public SimulationEngine.EcosystemSnapshot undo() {
+    public SimulationHistory.EcosystemSnapshot undo() {
         if (pointer <= 0) return null;
         pointer--;
         return history.get(pointer);
     }
 
-    public SimulationEngine.EcosystemSnapshot redo() {
+    public SimulationHistory.EcosystemSnapshot redo() {
         if (pointer >= history.size() - 1) return null;
         pointer++;
         return history.get(pointer);

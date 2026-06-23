@@ -1,14 +1,15 @@
 package main.java.model.organism;
 
-import main.java.model.engine.SimulationConfig;
+import main.java.model.config.BaseAnimalParams;
 import main.java.model.grid.IGridRead;
 import main.java.model.engine.SimulationRandom;
 
 import static java.lang.Math.abs;
 
-public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, ISetGrid, IDependent, ISensor, IEdible {
+public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, IDependent, ISensor, IEdible {
 
     protected IGridRead grid;
+    protected final BaseAnimalParams animalParams;
     protected int speed;
     protected int viewRange;
     protected double reproductionEnergyThreshold;
@@ -18,11 +19,14 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected double birthRate;
 
 
-    public Animal(int x, int y, double energy, SimulationConfig config)
-    {
-        super(x, y, energy, config);
-        this.speed = config.getMovementSpeed();
-        this.energyDecayRate = config.getEnergyDecayRate();
+    public Animal(int x, int y, double energy, BaseAnimalParams animalParams,
+                  IGridRead gird, OrganismType organismType) {
+        super(x, y, energy, organismType);
+        this.animalParams = animalParams;
+        this.grid = gird;
+        this.speed = animalParams.movementSpeed();
+        this.energyEfficiency = animalParams.energyEfficiency();
+        this.energyDecayRate = animalParams.energyDecayRate();
     }
 
     @Override
@@ -47,7 +51,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
 
     @Override
     public boolean shouldFollowParent() {
-        return this.parent != null && this.parent.isAlive() && this.age < config.getOffspringFollowAge();
+        return this.parent != null && this.parent.isAlive() && this.age < animalParams.offspringFollowAge();
     }
 
     @Override
@@ -55,11 +59,6 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (shouldFollowParent()) {
             move(this.parent);
         }
-    }
-
-    @Override
-    public void setGrid(IGridRead grid) {
-        this.grid = grid;
     }
 
     @Override
@@ -78,12 +77,6 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (target != null) {
             if (abs(this.x - target.getX()) <= 1 && abs(this.y - target.getY()) <= 1) {
                 eat(target);
-                // Set the new position of predator since in the SimulationEngine,
-                // each update() call, engine will check the validation of this action.
-                // If not (most is valid, unless for child chasing their parent),
-                // engine will set it back to the old position.
-                // If valid, engine will clear cell of predator and prey, then place
-                // predator in to prey's cell
                 setPosition(target.getX(), target.getY());
             } else {
                 move(target);
@@ -146,7 +139,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         if (target instanceof IEdible) {
             IEdible food = (IEdible) target;
             double energyGained = food.getEnergyValue() * this.energyEfficiency;
-            this.setEnergy(this.getEnergy() + energyGained);
+            this.energy += energyGained;
             food.consumed();
         }
     }

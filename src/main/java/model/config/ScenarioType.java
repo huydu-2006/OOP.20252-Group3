@@ -1,4 +1,4 @@
-package main.java.model.engine;
+package main.java.model.config;
 
 public enum ScenarioType {
     BALANCED,

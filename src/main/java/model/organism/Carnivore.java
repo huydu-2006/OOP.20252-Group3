@@ -1,10 +1,13 @@
 package main.java.model.organism;
 
-import main.java.model.engine.SimulationConfig;
+import main.java.model.config.BaseAnimalParams;
+import main.java.model.config.CarnivoreParams;
 import main.java.model.engine.SimulationRandom;
+import main.java.model.grid.IGridRead;
 
 public class Carnivore extends Animal {
 
+    private final CarnivoreParams carnivoreParams;
     private int maxAge;
 
     public Carnivore(int x, int y, double energy, SimulationConfig config) {
@@ -14,12 +17,11 @@ public class Carnivore extends Animal {
         this.maxAge = config.getCarnivoreMaxAge();
         this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
         this.energyEfficiency = config.getEnergyEfficiency();
-        this.birthRate = config.getCarnivoreBirthRate();
     }
 
     @Override
     public void update() {
-        if (this.age >= this.maxAge && SimulationRandom.nextDouble() < this.config.getCarnivoreDeathRate()) {
+        if (this.age >= maxAge && SimulationRandom.nextDouble() < carnivoreParams.deathRate()) {
             die();
         }
         super.update();
@@ -55,7 +57,21 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    protected Animal createOffspring(int x, int y) {
-        return new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config);
+    public Carnivore reproduce() {
+        if(this.energy > this.reproductionEnergyThreshold * this.maxEnergy
+                && SimulationRandom.nextDouble() < this.config.getCarnivoreBirthRate())
+        {
+            if (this.grid == null) return null;
+            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
+            if (emptyNeighbors.isEmpty()) return null;
+
+            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
+            
+            this.energy -= this.maxEnergy * 0.3;
+            Carnivore offspring = new Carnivore(targetCell.getX(), targetCell.getY(), config.getCarnivoreInitialEnergy(), this.config);
+            offspring.setParent(this);
+            return offspring;
+        }
+        return null;
     }
 }

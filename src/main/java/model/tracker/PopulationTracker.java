@@ -13,7 +13,6 @@ public class PopulationTracker {
     private final List<Integer> herbivoreHistory;
     private final List<Integer> carnivoreHistory;
     private final int maxHistorySize;
-    private int currentTick;
 
     public PopulationTracker(int maxHistorySize) {
         if (maxHistorySize < 1) throw new IllegalArgumentException("maxHistorySize must be >= 1");
@@ -21,7 +20,6 @@ public class PopulationTracker {
         this.plantHistory = new ArrayList<>();
         this.herbivoreHistory = new ArrayList<>();
         this.carnivoreHistory = new ArrayList<>();
-        this.currentTick = -1;
     }
 
     public void update(List<Organism> organisms) {
@@ -37,7 +35,6 @@ public class PopulationTracker {
         addWithLimit(plantHistory, countPlant);
         addWithLimit(herbivoreHistory, countHerbivore);
         addWithLimit(carnivoreHistory, countCarnivore);
-        currentTick++;
     }
 
     public List<Integer> getPlantHistory() {
@@ -58,26 +55,20 @@ public class PopulationTracker {
         return history.get(history.size() - 1);
     }
 
-    public int getCurrentTick() {
-        return currentTick;
-    }
-
     public void restoreState(List<Integer> plantHistory, List<Integer> herbivoreHistory,
-                              List<Integer> carnivoreHistory, int currentTick) {
+                              List<Integer> carnivoreHistory) {
         this.plantHistory.clear();
         this.plantHistory.addAll(plantHistory);
         this.herbivoreHistory.clear();
         this.herbivoreHistory.addAll(herbivoreHistory);
         this.carnivoreHistory.clear();
         this.carnivoreHistory.addAll(carnivoreHistory);
-        this.currentTick = currentTick;
     }
 
     public void reset() {
         plantHistory.clear();
         herbivoreHistory.clear();
         carnivoreHistory.clear();
-        currentTick = 0;
     }
 
     private void addWithLimit(List<Integer> list, int value) {
@@ -98,6 +89,6 @@ public class PopulationTracker {
     @Override
     public String toString() {
         return String.format("PopulationTracker[tick=%d, plant=%d, herb=%d, carn=%d]",
-                currentTick, getCurrentCount("plant"), getCurrentCount("herbivore"), getCurrentCount("carnivore"));
+                plantHistory.size(), getCurrentCount("plant"), getCurrentCount("herbivore"), getCurrentCount("carnivore"));
     }
 }
