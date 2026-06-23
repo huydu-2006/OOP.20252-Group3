@@ -1,7 +1,5 @@
 package main.java.model.organism;
 
-import javax.swing.text.html.parser.Entity;
-
 public abstract class Organism {
     protected int x;
     protected int y;
