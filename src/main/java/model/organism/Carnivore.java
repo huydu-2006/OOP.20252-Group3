@@ -8,15 +8,18 @@ import main.java.model.grid.IGridRead;
 public class Carnivore extends Animal {
 
     private final CarnivoreParams carnivoreParams;
-    private int maxAge;
+    private final int maxAge;
 
-    public Carnivore(int x, int y, double energy, SimulationConfig config) {
-        super(x, y, energy, config);
-        this.viewRange = config.getCarnivoreViewRange();
-        this.maxEnergy = config.getCarnivoreMaxEnergy();
-        this.maxAge = config.getCarnivoreMaxAge();
-        this.reproductionEnergyThreshold  = config.getCarnivoreReproductionEnergyThreshold();
-        this.energyEfficiency = config.getEnergyEfficiency();
+    public Carnivore(int x, int y, double energy,
+                     IGridRead grid, CarnivoreParams carnivoreParams,
+                     BaseAnimalParams animalParams) {
+        super(x, y, energy, animalParams, grid, OrganismType.CARNIVORE);
+        this.carnivoreParams = carnivoreParams;
+        this.viewRange = carnivoreParams.viewRange();
+        this.maxEnergy = carnivoreParams.maxEnergy();
+        this.maxAge = carnivoreParams.maxAge();
+        this.reproductionEnergyThreshold = carnivoreParams.reproductionEnergyThreshold();
+        this.birthRate = carnivoreParams.birthRate();
     }
 
     @Override
@@ -28,36 +31,20 @@ public class Carnivore extends Animal {
     }
 
     @Override
-    protected Organism findNearestTarget() {
-        if(grid == null) return null;
-
-        Organism nearestPrey = null;
-        double minDistance = Double.MAX_VALUE;
-
-        for(Organism org : grid.getOrganisms()) {
-            if(org instanceof Herbivore && org.isAlive()) {
-                double dx = this.x - org.getX();
-                double dy = this.y - org.getY();
-                double distance = Math.sqrt((dx * dx) + (dy * dy));
-
-                if(distance <= this.viewRange && distance < minDistance) {
-                    minDistance = distance;
-                    nearestPrey = (Herbivore) org;
-                }
-            }
-        }
-        return nearestPrey;
+    protected Class<? extends Organism> getDiet() {
+        return Herbivore.class;
     }
 
     @Override
     public void eat(Organism target) {
-        if(target instanceof Herbivore) {
+        if (target instanceof Herbivore) {
             super.eat(target);
         }
     }
 
     @Override
     protected Animal createOffspring(int x, int y) {
-        return new Carnivore(x, y, config.getCarnivoreInitialEnergy(), this.config);
+        return new Carnivore(x, y, carnivoreParams.initialEnergy(), this.grid, this.carnivoreParams, this.animalParams);
     }
 }
+

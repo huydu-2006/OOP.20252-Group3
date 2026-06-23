@@ -17,29 +17,14 @@ public class Herbivore extends Animal {
         this.viewRange = herbivoreParams.viewRange();
         this.maxEnergy = herbivoreParams.maxEnergy();
         this.reproductionEnergyThreshold = herbivoreParams.reproductionEnergyThreshold();
+        this.birthRate = herbivoreParams.birthRate();
     }
 
     @Override
-    protected Organism findNearestTarget()
-    {
-        if(grid == null) return null;
-        Organism nearestPlant = null;
-        double minDistance = Double.MAX_VALUE;
-
-        for(Organism org : grid.getOrganisms())
-        {
-            if (org instanceof Plant && org.isAlive())
-            {
-                double distance = Math.sqrt(Math.pow(this.x - org.getX(), 2) + Math.pow(this.y - org.getY(), 2));
-                if (distance <= this.viewRange && distance < minDistance)
-                {
-                    minDistance = distance;
-                    nearestPlant = (Plant) org;
-                }
-            }
-        }
-        return nearestPlant;
+    protected Class<? extends Organism> getDiet() {
+        return Plant.class;
     }
+
 
     @Override
     public void eat(Organism target) {
@@ -51,6 +36,6 @@ public class Herbivore extends Animal {
 
     @Override
     protected Animal createOffspring(int x, int y) {
-        return new Herbivore(x, y, config.getHerbivoreInitialEnergy(), this.config);
+        return new Herbivore(x, y, herbivoreParams.initialEnergy(), this.grid, this.herbivoreParams, this.animalParams);
     }
 }
