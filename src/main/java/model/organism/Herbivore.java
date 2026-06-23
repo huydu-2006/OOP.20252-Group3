@@ -17,7 +17,6 @@ public class Herbivore extends Animal {
         this.viewRange = herbivoreParams.viewRange();
         this.maxEnergy = herbivoreParams.maxEnergy();
         this.reproductionEnergyThreshold = herbivoreParams.reproductionEnergyThreshold();
-        this.birthRate = config.getHerbivoreBirthRate();
     }
 
     @Override
@@ -51,22 +50,7 @@ public class Herbivore extends Animal {
     }
 
     @Override
-    public Herbivore reproduce()
-    {
-        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && SimulationRandom.nextDouble() < this.config.getHerbivoreBirthRate())
-        {
-            if (this.grid == null) return null;
-            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
-            if (emptyNeighbors.isEmpty()) return null;
-
-            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
-
-            this.energy -= this.maxEnergy * 0.3;
-            Herbivore offspring = new Herbivore(targetCell.getX(), targetCell.getY(), config.getHerbivoreInitialEnergy(), this.config);
-            offspring.setParent(this);
-            return offspring;
-        }
-        return null;
+    protected Animal createOffspring(int x, int y) {
+        return new Herbivore(x, y, config.getHerbivoreInitialEnergy(), this.config);
     }
 }

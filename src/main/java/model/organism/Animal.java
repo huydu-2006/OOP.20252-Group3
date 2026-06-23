@@ -18,15 +18,17 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected Animal parent;
     protected double birthRate;
 
-
     public Animal(int x, int y, double energy, BaseAnimalParams animalParams,
-                  IGridRead gird, OrganismType organismType) {
+                  IGridRead grid, OrganismType organismType) {
         super(x, y, energy, organismType);
         this.animalParams = animalParams;
-        this.grid = gird;
+        this.grid = grid;
         this.speed = animalParams.movementSpeed();
+        this.viewRange = animalParams.viewRange();
+        this.reproductionEnergyThreshold = animalParams.reproductionEnergyThreshold();
         this.energyEfficiency = animalParams.energyEfficiency();
         this.energyDecayRate = animalParams.energyDecayRate();
+        this.birthRate = animalParams.birthRate();
     }
 
     @Override
@@ -89,8 +91,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected abstract Organism findNearestTarget();
 
     @Override
-    public final void move()
-    {
+    public final void move() {
         if (grid != null) {
             // Wandering
             int newX = this.x + SimulationRandom.nextInt(3) - 1;
@@ -105,8 +106,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public final void move(Organism target)
-    {
+    public final void move(Organism target) {
         if (target == null) {
             move();
             return;
@@ -134,8 +134,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public void eat(Organism target)
-    {
+    public void eat(Organism target) {
         if (target instanceof IEdible) {
             IEdible food = (IEdible) target;
             double energyGained = food.getEnergyValue() * this.energyEfficiency;
