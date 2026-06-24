@@ -4,6 +4,7 @@ import main.java.model.config.BaseAnimalParams;
 import main.java.model.grid.IGridRead;
 import main.java.model.engine.SimulationRandom;
 
+import java.util.List;
 import static java.lang.Math.abs;
 
 public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, IDependent, ISensor, IEdible {
@@ -86,7 +87,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         }
     }
 
-    protected abstract Class<? extends Organism> getDiet();
+    protected abstract List<OrganismType> getDiet();
 
     protected Organism findNearestTarget() {
         if (grid == null)
@@ -94,10 +95,10 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
 
         Organism nearest = null;
         double minDistance = Double.MAX_VALUE;
-        Class<? extends Organism> preyType = getDiet();
+        List<OrganismType> diet = getDiet();
 
         for (Organism org : grid.getOrganisms()) {
-            if (preyType.isInstance(org) && org.isAlive()) {
+            if (diet.contains(org.getOrganismType()) && org.isAlive()) {
                 double dx = this.x - org.getX();
                 double dy = this.y - org.getY();
                 double distance = Math.sqrt(dx * dx + dy * dy);

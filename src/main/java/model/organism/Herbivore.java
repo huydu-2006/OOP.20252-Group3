@@ -5,6 +5,8 @@ import main.java.model.config.HerbivoreParams;
 import main.java.model.engine.SimulationRandom;
 import main.java.model.grid.IGridRead;
 
+import java.util.List;
+
 public class Herbivore extends Animal {
 
     private final HerbivoreParams herbivoreParams;
@@ -21,15 +23,14 @@ public class Herbivore extends Animal {
     }
 
     @Override
-    protected Class<? extends Organism> getDiet() {
-        return Plant.class;
+    protected List<OrganismType> getDiet() {
+        return List.of(OrganismType.PLANT);
     }
 
 
     @Override
     public void eat(Organism target) {
-        if(target instanceof Plant)
-        {
+        if (target.getOrganismType() == OrganismType.PLANT) {
             super.eat(target);
         }
     }
