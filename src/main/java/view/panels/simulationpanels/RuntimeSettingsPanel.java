@@ -1,5 +1,10 @@
 package main.java.view.panels.simulationpanels;
 
+import main.java.view.simulation.CarnivoreRenderer;
+import main.java.view.simulation.HerbivoreRenderer;
+import main.java.view.simulation.OrganismRenderer;
+import main.java.view.simulation.PlantRenderer;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -7,41 +12,24 @@ import java.awt.*;
 public class RuntimeSettingsPanel extends JPanel {
 
     private JSlider speedSlider;
-    private JSlider birthRateSlider;
-
     private JLabel speedValueLabel;
-    private JLabel birthValueLabel;
 
     public RuntimeSettingsPanel() {
 
         initComponents();
-
         initLayout();
-
         initListeners();
     }
 
     private void initComponents() {
-        // Sliders
-      
 
         speedSlider =
                 new JSlider(1, 10, 5);
 
-        birthRateSlider =
-                new JSlider(0, 200, 100);
-
         configureSlider(speedSlider, 1);
-
-        configureSlider(birthRateSlider, 50);
-
-        // Value Labels
 
         speedValueLabel =
                 createValueLabel("5");
-
-        birthValueLabel =
-                createValueLabel("100%");
     }
 
     private void configureSlider(
@@ -116,11 +104,7 @@ public class RuntimeSettingsPanel extends JPanel {
 
         add(Box.createVerticalStrut(25));
 
-        add(createSliderSection(
-                "Birth Rate",
-                birthRateSlider,
-                birthValueLabel
-        ));
+        add(createLegendSection());
 
         add(Box.createVerticalGlue());
     }
@@ -142,8 +126,6 @@ public class RuntimeSettingsPanel extends JPanel {
         );
 
         section.setOpaque(false);
-
-        // Top Row
 
         JPanel topRow =
                 new JPanel(
@@ -173,8 +155,6 @@ public class RuntimeSettingsPanel extends JPanel {
                 BorderLayout.EAST
         );
 
-        // Slider Container
-
         JPanel sliderWrapper =
                 new JPanel(
                         new BorderLayout()
@@ -196,13 +176,171 @@ public class RuntimeSettingsPanel extends JPanel {
                 BorderLayout.CENTER
         );
 
-        // Assemble
-
         section.add(topRow);
 
         section.add(sliderWrapper);
 
         return section;
+    }
+
+    private JPanel createLegendSection() {
+
+        JPanel section =
+                new JPanel();
+
+        section.setLayout(
+                new BoxLayout(
+                        section,
+                        BoxLayout.Y_AXIS
+                )
+        );
+
+        section.setOpaque(false);
+
+        JLabel titleLabel =
+                new JLabel("Organism Visualization");
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        titleLabel.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        15
+                )
+        );
+
+        titleLabel.setBorder(
+                new EmptyBorder(
+                        0,
+                        0,
+                        10,
+                        0
+                )
+        );
+
+        section.add(titleLabel);
+
+        section.add(createLegendItem(
+                "Plant",
+                new PlantRenderer()
+        ));
+
+        section.add(Box.createVerticalStrut(8));
+
+        section.add(createLegendItem(
+                "Herbivore",
+                new HerbivoreRenderer()
+        ));
+
+        section.add(Box.createVerticalStrut(8));
+
+        section.add(createLegendItem(
+                "Carnivore",
+                new CarnivoreRenderer()
+        ));
+
+        return section;
+    }
+
+    private JPanel createLegendItem(
+            String name,
+            OrganismRenderer renderer
+    ) {
+
+        JPanel row =
+                new JPanel(
+                        new FlowLayout(
+                                FlowLayout.LEFT,
+                                10,
+                                0
+                        )
+                );
+
+        row.setOpaque(false);
+
+        JLabel iconLabel =
+                new JLabel(
+                        new RendererIcon(
+                                renderer,
+                                36,
+                                36
+                        )
+                );
+
+        JLabel nameLabel =
+                new JLabel(name);
+
+        nameLabel.setFont(
+                new Font(
+                        "Arial",
+                        Font.BOLD,
+                        14
+                )
+        );
+
+        row.add(iconLabel);
+
+        row.add(nameLabel);
+
+        return row;
+    }
+
+    private static class RendererIcon implements Icon {
+
+        private final OrganismRenderer renderer;
+
+        private final int width;
+
+        private final int height;
+
+        private RendererIcon(
+                OrganismRenderer renderer,
+                int width,
+                int height
+        ) {
+
+            this.renderer = renderer;
+
+            this.width = width;
+
+            this.height = height;
+        }
+
+        @Override
+        public void paintIcon(
+                Component component,
+                Graphics graphics,
+                int x,
+                int y
+        ) {
+
+            Graphics2D g2d =
+                    (Graphics2D) graphics.create();
+
+            g2d.translate(
+                    x,
+                    y
+            );
+
+            renderer.render(
+                    g2d,
+                    width,
+                    height
+            );
+
+            g2d.dispose();
+        }
+
+        @Override
+        public int getIconWidth() {
+
+            return width;
+        }
+
+        @Override
+        public int getIconHeight() {
+
+            return height;
+        }
     }
 
     private void initListeners() {
@@ -216,15 +354,7 @@ public class RuntimeSettingsPanel extends JPanel {
                 )
         );
 
-        birthRateSlider.addChangeListener(e ->
-
-                birthValueLabel.setText(
-                        birthRateSlider.getValue() + "%"
-                )
-        );
     }
-
-    // Getter Methods
 
     public int getSpeed() {
 
@@ -233,6 +363,8 @@ public class RuntimeSettingsPanel extends JPanel {
 
     public double getBirthRate() {
 
-        return birthRateSlider.getValue() / 100.0;
+        // Kept for Controller compatibility.
+        // Birth Rate slider was removed, so this returns a neutral multiplier.
+        return 1.0;
     }
 }

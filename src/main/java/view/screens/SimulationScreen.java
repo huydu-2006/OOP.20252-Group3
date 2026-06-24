@@ -47,18 +47,39 @@ public class SimulationScreen extends BaseScreen {
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
-        rightPanel.setPreferredSize(new Dimension(300, 700));
+
+        rightPanel.setPreferredSize(null);
+        rightPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
+
+        controlPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        statsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        energyPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        runtimeSettingsPanel.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        controlPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, controlPanel.getPreferredSize().height));
+        statsPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, statsPanel.getPreferredSize().height));
+        energyPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, energyPanel.getPreferredSize().height));
+        runtimeSettingsPanel.setMaximumSize(new Dimension(Integer.MAX_VALUE, runtimeSettingsPanel.getPreferredSize().height));
+
         rightPanel.add(controlPanel);
         rightPanel.add(Box.createVerticalStrut(15));
         rightPanel.add(statsPanel);
         rightPanel.add(Box.createVerticalStrut(15));
         rightPanel.add(energyPanel);
         rightPanel.add(Box.createVerticalStrut(15));
-
         rightPanel.add(runtimeSettingsPanel);
 
+        ScrollableSidePanel scrollContent = new ScrollableSidePanel(rightPanel);
+
+        JScrollPane rightScrollPane = new JScrollPane(scrollContent);
+        rightScrollPane.setBorder(null);
+        rightScrollPane.setPreferredSize(new Dimension(320, 0));
+        rightScrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        rightScrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+        rightScrollPane.getVerticalScrollBar().setUnitIncrement(16);
+
         add(simulationArea, BorderLayout.CENTER);
-        add(rightPanel, BorderLayout.EAST);
+        add(rightScrollPane, BorderLayout.EAST);
     }
 
     @Override
@@ -87,5 +108,47 @@ public class SimulationScreen extends BaseScreen {
 
     public RuntimeSettingsPanel getRuntimeSettingsPanel() {
         return runtimeSettingsPanel;
+    }
+
+    private static class ScrollableSidePanel extends JPanel implements Scrollable {
+
+        private ScrollableSidePanel(JComponent content) {
+            setLayout(new BorderLayout());
+            add(content, BorderLayout.NORTH);
+            setBackground(content.getBackground());
+        }
+
+        @Override
+        public Dimension getPreferredScrollableViewportSize() {
+            return getPreferredSize();
+        }
+
+        @Override
+        public int getScrollableUnitIncrement(
+                Rectangle visibleRect,
+                int orientation,
+                int direction
+        ) {
+            return 16;
+        }
+
+        @Override
+        public int getScrollableBlockIncrement(
+                Rectangle visibleRect,
+                int orientation,
+                int direction
+        ) {
+            return Math.max(visibleRect.height - 16, 16);
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportWidth() {
+            return true;
+        }
+
+        @Override
+        public boolean getScrollableTracksViewportHeight() {
+            return false;
+        }
     }
 }
