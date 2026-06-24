@@ -4,6 +4,7 @@ import main.java.model.config.BaseAnimalParams;
 import main.java.model.grid.IGridRead;
 import main.java.model.engine.SimulationRandom;
 
+import java.util.List;
 import static java.lang.Math.abs;
 
 public abstract class Animal extends Organism implements IMovable, IEater, IReproducible, IDependent, ISensor, IEdible {
@@ -16,12 +17,13 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     protected double energyEfficiency;
     protected double energyDecayRate;
     protected Animal parent;
+    protected double birthRate;
 
     public Animal(int x, int y, double energy, BaseAnimalParams animalParams,
-                  IGridRead gird, OrganismType organismType) {
+            IGridRead grid, OrganismType organismType) {
         super(x, y, energy, organismType);
         this.animalParams = animalParams;
-        this.grid = gird;
+        this.grid = grid;
         this.speed = animalParams.movementSpeed();
         this.energyEfficiency = animalParams.energyEfficiency();
         this.energyDecayRate = animalParams.energyDecayRate();
@@ -61,7 +63,8 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
 
     @Override
     public void update() {
-        if (!isAlive()) return;
+        if (!isAlive())
+            return;
         this.age++;
 
         // Parent-following behavior
@@ -84,11 +87,33 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         }
     }
 
-    protected abstract Organism findNearestTarget();
+    protected abstract List<OrganismType> getDiet();
+
+    protected Organism findNearestTarget() {
+        if (grid == null)
+            return null;
+
+        Organism nearest = null;
+        double minDistance = Double.MAX_VALUE;
+        List<OrganismType> diet = getDiet();
+
+        for (Organism org : grid.getOrganisms()) {
+            if (diet.contains(org.getOrganismType()) && org.isAlive()) {
+                double dx = this.x - org.getX();
+                double dy = this.y - org.getY();
+                double distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance <= this.viewRange && distance < minDistance) {
+                    minDistance = distance;
+                    nearest = org;
+                }
+            }
+        }
+        return nearest;
+    }
 
     @Override
-    public final void move()
-    {
+    public final void move() {
         if (grid != null) {
             // Wandering
             int newX = this.x + SimulationRandom.nextInt(3) - 1;
@@ -103,8 +128,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public final void move(Organism target)
-    {
+    public final void move(Organism target) {
         if (target == null) {
             move();
             return;
@@ -117,11 +141,15 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
         int nextX = this.x;
         int nextY = this.y;
 
-        if (this.x < target.getX()) nextX += Math.min(speed, target.getX() - this.x);
-        else if (this.x > target.getX()) nextX -= Math.min(speed, this.x - target.getX());
+        if (this.x < target.getX())
+            nextX += Math.min(speed, target.getX() - this.x);
+        else if (this.x > target.getX())
+            nextX -= Math.min(speed, this.x - target.getX());
 
-        if (this.y < target.getY()) nextY += Math.min(speed, target.getY() - this.y);
-        else if (this.y > target.getY()) nextY -= Math.min(speed, this.y - target.getY());
+        if (this.y < target.getY())
+            nextY += Math.min(speed, target.getY() - this.y);
+        else if (this.y > target.getY())
+            nextY -= Math.min(speed, this.y - target.getY());
 
         if (grid.isValidPosition(nextX, nextY)) {
             this.x = nextX;
@@ -132,8 +160,7 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
     }
 
     @Override
-    public void eat(Organism target)
-    {
+    public void eat(Organism target) {
         if (target instanceof IEdible) {
             IEdible food = (IEdible) target;
             double energyGained = food.getEnergyValue() * this.energyEfficiency;
@@ -148,4 +175,32 @@ public abstract class Animal extends Organism implements IMovable, IEater, IRepr
             die();
         }
     }
+
+    @Override
+    public Animal reproduce() {
+        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
+                && SimulationRandom.nextDouble() < this.birthRate) {
+
+            if (this.grid == null)
+                return null;
+            var emptyNeighbors = this.grid.getEmptyNeighbors(this.x, this.y);
+            if (emptyNeighbors.isEmpty())
+                return null;
+
+            var targetCell = emptyNeighbors.get(SimulationRandom.nextInt(emptyNeighbors.size()));
+
+            this.energy -= this.maxEnergy * 0.3;
+
+            Animal offspring = createOffspring(targetCell[0], targetCell[1]);
+
+            if (offspring != null) {
+                offspring.setParent(this);
+            }
+
+            return offspring;
+        }
+        return null;
+    }
+
+    protected abstract Animal createOffspring(int x, int y);
 }
