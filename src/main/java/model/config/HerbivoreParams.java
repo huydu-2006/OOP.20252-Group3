@@ -1,11 +1,11 @@
 package main.java.model.config;
 
 public record HerbivoreParams(
-    double maxEnergy,
-    int viewRange,
-    double reproductionEnergyThreshold,
-    double birthRate,
-    double initialEnergy
+        double maxEnergy,
+        int viewRange,
+        double reproductionEnergyThreshold,
+        double birthRate,
+        double initialEnergy
 ) {
     public static final double DEFAULT_MAX_ENERGY = 100;
     public static final int DEFAULT_VIEW_RANGE = 3;

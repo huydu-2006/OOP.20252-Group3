@@ -21,19 +21,21 @@ public class OrganismFactory {
 
     public Organism createOrganism(OrganismType organismType, int x, int y, double energy) {
         return switch (organismType) {
-            case OrganismType.PLANT     -> new Plant(x, y, energy, plantParams);
+            case OrganismType.PLANT -> new Plant(x, y, energy, plantParams);
             case OrganismType.HERBIVORE -> new Herbivore(x, y, energy, grid, herbivoreParams, animalParams);
             case OrganismType.CARNIVORE -> new Carnivore(x, y, energy, grid, carnivoreParams, animalParams);
-            case OrganismType.UNDEFINE  -> null;
+            case OrganismType.UNDEFINE -> null;
         };
     }
 
     public Organism createOrganism(OrganismType organismType, int x, int y) {
         return switch (organismType) {
-            case OrganismType.PLANT     -> new Plant(x, y, plantParams.initialEnergy(), plantParams);
-            case OrganismType.HERBIVORE -> new Herbivore(x, y, herbivoreParams.initialEnergy(), grid, herbivoreParams, animalParams);
-            case OrganismType.CARNIVORE -> new Carnivore(x, y, carnivoreParams.initialEnergy(), grid, carnivoreParams, animalParams);
-            case OrganismType.UNDEFINE  -> null;
+            case OrganismType.PLANT -> new Plant(x, y, plantParams.initialEnergy(), plantParams);
+            case OrganismType.HERBIVORE ->
+                    new Herbivore(x, y, herbivoreParams.initialEnergy(), grid, herbivoreParams, animalParams);
+            case OrganismType.CARNIVORE ->
+                    new Carnivore(x, y, carnivoreParams.initialEnergy(), grid, carnivoreParams, animalParams);
+            case OrganismType.UNDEFINE -> null;
         };
     }
 }

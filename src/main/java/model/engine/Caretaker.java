@@ -9,7 +9,7 @@ public class Caretaker {
     private final int maxHistory;
 
     public Caretaker(int historySize) {
-        maxHistory =  historySize;
+        maxHistory = historySize;
     }
 
     public void push(SimulationHistory.EcosystemSnapshot snapshot) {

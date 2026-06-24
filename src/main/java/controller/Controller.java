@@ -25,6 +25,7 @@ public class Controller {
         initTimer();
         bindControls();
         refreshView();
+        view.getControlPanel().setInitialState();
     }
 
     private void initModel(main.java.view.config.SimulationConfig viewConfig) {
@@ -160,15 +161,15 @@ public class Controller {
     }
 
     private void updateViewStats() {
-        int plants = engine.getPopulationTracker().getCurrentCount("plant");
-        int herbivores = engine.getPopulationTracker().getCurrentCount("herbivore");
-        int carnivores = engine.getPopulationTracker().getCurrentCount("carnivore");
+        int plants = engine.getCurrentCount("plant");
+        int herbivores = engine.getCurrentCount("herbivore");
+        int carnivores = engine.getCurrentCount("carnivore");
 
         view.getStatsPanel().onStatsUpdated(plants, herbivores, carnivores, engine.getTick());
 
-        double plantEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_PLANT);
-        double herbivoreEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
-        double carnivoreEnergy = engine.getEnergyTracker().getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
+        double plantEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_PLANT);
+        double herbivoreEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
+        double carnivoreEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
 
         view.getEnergyPanel().onEnergyUpdated(plantEnergy, herbivoreEnergy, carnivoreEnergy, engine.getTick());
     }

@@ -1,6 +1,7 @@
 package main.java.model.engine;
 
 import java.util.*;
+
 import main.java.model.grid.Grid;
 import main.java.model.organism.*;
 import main.java.model.tracker.*;
@@ -17,7 +18,7 @@ public class SimulationHistory {
     public void capture(int tick, int ticksSinceLastPlantSpawn,
                         PopulationTracker populationTracker, EnergyTracker energyTracker) {
         caretaker.push(createMemento(tick, ticksSinceLastPlantSpawn,
-                                      populationTracker, energyTracker));
+                populationTracker, energyTracker));
     }
 
     public EcosystemSnapshot undo() {
@@ -41,9 +42,9 @@ public class SimulationHistory {
     }
 
     public void restoreFromMemento(EcosystemSnapshot memento, Grid grid,
-                                    OrganismFactory organismFactory,
-                                    PopulationTracker populationTracker,
-                                    EnergyTracker energyTracker) {
+                                   OrganismFactory organismFactory,
+                                   PopulationTracker populationTracker,
+                                   EnergyTracker energyTracker) {
         grid.clearOrganisms();
 
         for (EntityState e : memento.entities) {
@@ -53,16 +54,16 @@ public class SimulationHistory {
         }
 
         populationTracker.restoreState(
-            memento.plantHistory, memento.herbivoreHistory,
-            memento.carnivoreHistory);
+                memento.plantHistory, memento.herbivoreHistory,
+                memento.carnivoreHistory);
         energyTracker.restoreState(
-            memento.energyFlowLog, memento.totalPlantEnergy,
-            memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
+                memento.energyFlowLog, memento.totalPlantEnergy,
+                memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
     }
 
     private EcosystemSnapshot createMemento(int tick, int ticksSinceLastPlantSpawn,
-                                             PopulationTracker populationTracker,
-                                             EnergyTracker energyTracker) {
+                                            PopulationTracker populationTracker,
+                                            EnergyTracker energyTracker) {
         List<EntityState> entityList = new ArrayList<>();
         for (Organism org : grid.getOrganisms()) {
             entityList.add(org.exportState());
@@ -78,8 +79,8 @@ public class SimulationHistory {
         double carnE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
 
         return new EcosystemSnapshot(tick, ticksSinceLastPlantSpawn,
-            entityList, plantHist, herbHist, carnHist, energyLog,
-            plantE, herbE, carnE);
+                entityList, plantHist, herbHist, carnHist, energyLog,
+                plantE, herbE, carnE);
     }
 
     public static class EcosystemSnapshot {
@@ -95,9 +96,9 @@ public class SimulationHistory {
         private final double totalCarnivoreEnergy;
 
         EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn,
-                List<EntityState> entities, List<Integer> plantHistory, List<Integer> herbivoreHistory,
-                List<Integer> carnivoreHistory, List<Double> energyFlowLog,
-                double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
+                          List<EntityState> entities, List<Integer> plantHistory, List<Integer> herbivoreHistory,
+                          List<Integer> carnivoreHistory, List<Double> energyFlowLog,
+                          double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
             this.tick = tick;
             this.ticksSinceLastPlantSpawn = ticksSinceLastPlantSpawn;
             this.entities = List.copyOf(entities);
@@ -110,7 +111,12 @@ public class SimulationHistory {
             this.totalCarnivoreEnergy = totalCarnivoreEnergy;
         }
 
-        public int tick() { return tick; }
-        public int ticksSinceLastPlantSpawn() { return ticksSinceLastPlantSpawn; }
+        public int tick() {
+            return tick;
+        }
+
+        public int ticksSinceLastPlantSpawn() {
+            return ticksSinceLastPlantSpawn;
+        }
     }
 }

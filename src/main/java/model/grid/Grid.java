@@ -2,6 +2,7 @@ package main.java.model.grid;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import main.java.model.organism.Organism;
 import main.java.model.engine.SimulationRandom;
 
@@ -39,9 +40,6 @@ public class Grid implements IGridRead {
             return false;
         }
         if (grid[x][y] != null) {
-            return false;
-        }
-        if (organism.getX() != x || organism.getY() != y) {
             return false;
         }
         grid[x][y] = organism;
