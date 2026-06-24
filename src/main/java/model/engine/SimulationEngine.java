@@ -21,14 +21,7 @@ public class SimulationEngine {
     private OrganismFactory organismFactory;
 
     public SimulationEngine(SimulationConfig config) throws IllegalArgumentException {
-        this(config, null);
-    }
-
-    public SimulationEngine(SimulationConfig config, Long seed) throws IllegalArgumentException {
         if (config == null) throw new IllegalArgumentException("Config cannot be null.");
-        if (seed != null) {
-            SimulationRandom.setSeed(seed);
-        }
         this.config = config;
         this.grid = new Grid(config.getGridSize());
         this.tick = 0;
@@ -155,9 +148,9 @@ public class SimulationEngine {
     }
 
     private void spawnInitialOrganisms() {
-        spawnOrganisms(config.getInitialPlants(), OrganismType.PLANT);
-        spawnOrganisms(config.getInitialHerbivores(), OrganismType.HERBIVORE);
-        spawnOrganisms(config.getInitialCarnivores(), OrganismType.CARNIVORE);
+        for (var entry : config.getInitialPopulations().entrySet()) {
+            spawnOrganisms(entry.getValue(), entry.getKey());
+        }
     }
 
     private void spawnPlants() {
@@ -177,7 +170,7 @@ public class SimulationEngine {
     }
 
     public boolean undo() {
-        if (isRunning() || !history.canUndo()) return false;
+        if (running || !history.canUndo()) return false;
         SimulationHistory.EcosystemSnapshot memento = history.undo();
         history.restoreFromMemento(memento, grid, organismFactory, populationTracker, energyTracker);
         this.tick = memento.tick();
@@ -186,7 +179,7 @@ public class SimulationEngine {
     }
 
     public boolean redo() {
-        if (isRunning() || !history.canRedo()) return false;
+        if (running || !history.canRedo()) return false;
         SimulationHistory.EcosystemSnapshot memento = history.redo();
         history.restoreFromMemento(memento, grid, organismFactory, populationTracker, energyTracker);
         this.tick = memento.tick();
@@ -198,11 +191,11 @@ public class SimulationEngine {
         return grid;
     }
 
-    public PopulationTracker getPopulationTracker() {
-        return populationTracker;
+    public int getCurrentCount(String type) {
+        return populationTracker.getCurrentCount(type);
     }
 
-    public EnergyTracker getEnergyTracker() {
-        return  energyTracker;
+    public double getTotalEnergy(int level) {
+        return energyTracker.getTotalEnergy(level);
     }
 }

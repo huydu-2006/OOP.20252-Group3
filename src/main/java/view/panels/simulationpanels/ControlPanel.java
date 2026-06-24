@@ -136,5 +136,17 @@ public class ControlPanel extends JPanel {
         startBtn.setEnabled(!running);
         pauseBtn.setEnabled(running);
         stepBtn.setEnabled(!running);
+        undoBtn.setEnabled(!running);
+        redoBtn.setEnabled(!running);
+    }
+
+    public void setInitialState() {
+        startBtn.setEnabled(true);
+        pauseBtn.setEnabled(false);
+        stepBtn.setEnabled(false);
+        undoBtn.setEnabled(false);
+        redoBtn.setEnabled(false);
+        resetBtn.setEnabled(true);
+        backBtn.setEnabled(true);
     }
 }

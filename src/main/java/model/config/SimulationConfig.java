@@ -1,5 +1,9 @@
 package main.java.model.config;
 
+import main.java.model.organism.OrganismType;
+
+import java.util.Map;
+
 public class SimulationConfig {
     private final int gridSize;
     private final int maxHistorySize = 1000;
@@ -12,6 +16,7 @@ public class SimulationConfig {
     private final int initialPlants;
     private final int initialHerbivores;
     private final int initialCarnivores;
+    private final Map<OrganismType, Integer> initialPopulations;
 
     private final double plantCapacityRatio;
     private final int plantSpawnInterval;
@@ -22,7 +27,7 @@ public class SimulationConfig {
         ScenarioPreset preset = ScenarioPreset.of(scenario);
         if (preset == null) {
             throw new IllegalArgumentException("USER_CHOICE requires explicit params. "
-                + "Use the constructor with all params instead.");
+                    + "Use the constructor with all params instead.");
         }
         this.gridSize = gridSize;
         this.animalParams = BaseAnimalParams.DEFAULT;
@@ -32,6 +37,11 @@ public class SimulationConfig {
         this.initialPlants = preset.initialPlants();
         this.initialHerbivores = preset.initialHerbivores();
         this.initialCarnivores = preset.initialCarnivores();
+        this.initialPopulations = Map.of(
+                OrganismType.PLANT, this.initialPlants,
+                OrganismType.HERBIVORE, this.initialHerbivores,
+                OrganismType.CARNIVORE, this.initialCarnivores
+        );
         this.plantCapacityRatio = preset.plantCapacityRatio();
         this.plantSpawnInterval = preset.plantSpawnInterval();
         this.plantsPerSpawn = (int) (0.025 * getMaxPlants());
@@ -56,27 +66,61 @@ public class SimulationConfig {
         this.initialPlants = initialPlants;
         this.initialHerbivores = initialHerbivores;
         this.initialCarnivores = initialCarnivores;
+        this.initialPopulations = Map.of(
+                OrganismType.PLANT, this.initialPlants,
+                OrganismType.HERBIVORE, this.initialHerbivores,
+                OrganismType.CARNIVORE, this.initialCarnivores
+        );
         this.plantCapacityRatio = plantCapacityRatio;
         this.plantSpawnInterval = plantSpawnInterval;
         this.plantsPerSpawn = (int) (0.025 * getMaxPlants());
     }
 
-    public int getGridSize()                       { return gridSize; }
-    public int getMaxHistorySize()                 { return maxHistorySize; }
-    public int getInitialPlants()                  { return initialPlants; }
-    public int getInitialHerbivores()              { return initialHerbivores; }
-    public int getInitialCarnivores()              { return initialCarnivores; }
-    public int getPlantSpawnInterval()             { return plantSpawnInterval; }
-    public int getPlantsPerSpawn()                 { return plantsPerSpawn; }
+    public int getGridSize() {
+        return gridSize;
+    }
+
+    public int getMaxHistorySize() {
+        return maxHistorySize;
+    }
+
+    public int getInitialCarnivores() {
+        return initialCarnivores;
+    }
+
+    public int getPlantSpawnInterval() {
+        return plantSpawnInterval;
+    }
+
+    public int getPlantsPerSpawn() {
+        return plantsPerSpawn;
+    }
 
     public int getMaxPlants() {
         return (int) (gridSize * gridSize * plantCapacityRatio);
     }
 
-    public BaseAnimalParams getAnimalParams()      { return animalParams; }
-    public PlantParams getPlantParams()            { return plantParams; }
-    public HerbivoreParams getHerbivoreParams()    { return herbivoreParams; }
-    public CarnivoreParams getCarnivoreParams()    { return carnivoreParams; }
+    public Map<OrganismType, Integer> getInitialPopulations() {
+        return initialPopulations;
+    }
 
-    public double getEnergyEfficiency()            { return animalParams.energyEfficiency(); }
+    public BaseAnimalParams getAnimalParams() {
+        return animalParams;
+    }
+
+    public PlantParams getPlantParams() {
+        return plantParams;
+    }
+
+    public HerbivoreParams getHerbivoreParams() {
+        return herbivoreParams;
+    }
+
+    public CarnivoreParams getCarnivoreParams() {
+        return carnivoreParams;
+    }
+
+    public double getEnergyEfficiency() {
+        return animalParams.energyEfficiency();
+    }
 }

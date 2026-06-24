@@ -13,10 +13,6 @@ public final class SimulationRandom {
     private SimulationRandom() {
     }
 
-    public static void setSeed(long seed) {
-        random = new Random(seed);
-    }
-
     public static double nextDouble() {
         return random.nextDouble();
     }
