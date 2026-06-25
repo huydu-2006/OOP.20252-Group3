@@ -20,7 +20,7 @@ public class EnergyTracker {
     public static final int LEVEL_HERBIVORE = 1;
     public static final int LEVEL_CARNIVORE = 2;
 
-    // Map: level index → tổng energy
+    // Map level index → tổng energy
     private final Map<Integer, Double> totalEnergyByLevel = new LinkedHashMap<>();
 
     private final List<Double> energyFlowLog;
