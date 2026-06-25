@@ -1,138 +1,182 @@
 package main.java.controller;
 
-import java.util.List;
-
+import javax.swing.JOptionPane;
 import javax.swing.Timer;
-
-import main.java.model.organism.Carnivore;
-import main.java.model.organism.Herbivore;
-import main.java.model.organism.Organism;
-import main.java.model.organism.Plant;
-import main.java.model.engine.ScenarioType;
-import main.java.model.engine.SimulationConfig;
+import main.java.model.config.BaseAnimalParams;
+import main.java.model.config.CarnivoreParams;
+import main.java.model.config.HerbivoreParams;
+import main.java.model.config.PlantParams;
+import main.java.model.config.ScenarioType;
+import main.java.model.config.SimulationConfig;
 import main.java.model.engine.SimulationEngine;
+import main.java.model.tracker.EnergyTracker;
 import main.java.view.screens.SimulationScreen;
 
 public class Controller {
-
     private SimulationEngine engine;
     private SimulationScreen view;
     private main.java.view.config.SimulationConfig viewConfig;
     private Timer timer;
     private SimulationConfig modelConfig;
 
-    private double baseCarnBirth;
-    private double baseCarnDeath;
-    private double baseHerbBirth;
-    private double baseHerbDeath;
-
     public Controller(SimulationScreen view, main.java.view.config.SimulationConfig viewConfig) {
         this.view = view;
-        this.viewConfig = viewConfig;
-
-        initModel();
+        initModel(viewConfig);
         initTimer();
         bindControls();
-
-        updateViewStats();
+        refreshView();
+        view.getControlPanel().setInitialState();
     }
 
-    private void initModel() {
-        // Map the string from the UI to the enum in the Model
-        ScenarioType scenarioType = ScenarioType.BALANCED;
-        if ("Overpopulation".equalsIgnoreCase(viewConfig.getScenarioType())) {
-            scenarioType = ScenarioType.OVERPOPULATION;
-        } else if ("Extinction".equalsIgnoreCase(viewConfig.getScenarioType())) {
-            scenarioType = ScenarioType.EXTINCTION;
+    private void initModel(main.java.view.config.SimulationConfig viewConfig) {
+        ScenarioType scenarioType = parseScenario(viewConfig.getScenarioType());
+
+        if (scenarioType == ScenarioType.USER_CHOICE) {
+            PlantParams plantParams = PlantParams.withHalfInitialEnergy(
+                PlantParams.DEFAULT_PHOTOSYNTHESIS_RATE,
+                PlantParams.DEFAULT_MAX_ENERGY);
+
+            HerbivoreParams herbivoreParams = HerbivoreParams.withHalfInitialEnergy(
+                HerbivoreParams.DEFAULT_MAX_ENERGY,
+                HerbivoreParams.DEFAULT_VIEW_RANGE,
+                HerbivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
+                viewConfig.getHerbivoreBirthRate());
+
+            CarnivoreParams carnivoreParams = CarnivoreParams.withHalfInitialEnergy(
+                CarnivoreParams.DEFAULT_MAX_ENERGY,
+                CarnivoreParams.DEFAULT_VIEW_RANGE,
+                CarnivoreParams.DEFAULT_MAX_AGE,
+                CarnivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
+                viewConfig.getCarnivoreBirthRate(),
+                viewConfig.getCarnivoreDeathRate());
+
+            BaseAnimalParams animalParams = new BaseAnimalParams(
+                BaseAnimalParams.DEFAULT_MOVEMENT_SPEED,
+                BaseAnimalParams.DEFAULT_ENERGY_DECAY_RATE,
+                BaseAnimalParams.DEFAULT_OFFSPRING_FOLLOW_AGE,
+                viewConfig.getEnergyEfficiency());
+
+            this.modelConfig = new SimulationConfig(
+                viewConfig.getGridSize(),
+                    plantParams, herbivoreParams, carnivoreParams, animalParams,
+                viewConfig.getPlantCount(),
+                viewConfig.getHerbivoreCount(),
+                viewConfig.getCarnivoreCount(),
+                viewConfig.getPlantCapacityRatio(),
+                    5);
+        } else {
+            this.modelConfig = new SimulationConfig(scenarioType, viewConfig.getGridSize());
         }
-
-        // Initialize the main.java.model config and engine
-        this.modelConfig = new SimulationConfig(scenarioType);
-
-        this.baseHerbBirth = modelConfig.getHerbivoreBirthRate();
-        this.baseCarnBirth = modelConfig.getCarnivoreBirthRate();
-        this.baseHerbDeath = modelConfig.getHerbivoreDeathRate();
-        this.baseCarnDeath = modelConfig.getCarnivoreDeathRate();
-
-        this.engine = new SimulationEngine(modelConfig);
+        this.engine = new SimulationEngine(this.modelConfig);
     }
 
     private void initTimer() {
-        // base delay of 500ms between ticks
-        timer = new Timer(500, e -> stepSimulation());
+        timer = new Timer(500, e -> stepSimulation());  
     }
 
     private void bindControls() {
-        // start button
         view.getControlPanel().setOnStart(() -> {
             engine.run();
             timer.start();
             view.getControlPanel().setSimulationRunning(true);
         });
 
-        // pause button
         view.getControlPanel().setOnPause(() -> {
             engine.pause();
             timer.stop();
             view.getControlPanel().setSimulationRunning(false);
         });
 
-        // step button
         view.getControlPanel().setOnStep(() -> {
             if (!engine.isRunning()) {
                 stepSimulation();
             }
         });
 
-        // reset button
+        view.getControlPanel().setOnUndo(() -> {
+            if (engine.undo()) {
+                engine.pause();
+                timer.stop();
+                view.getControlPanel().setSimulationRunning(false);
+                refreshView();
+            } else {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Cannot undo any further.",
+                        "Undo",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        view.getControlPanel().setOnRedo(() -> {
+            if (engine.redo()) {
+                engine.pause();
+                timer.stop();
+                view.getControlPanel().setSimulationRunning(false);
+                refreshView();
+            } else {
+                JOptionPane.showMessageDialog(
+                        view,
+                        "Cannot redo any further.",
+                        "Redo",
+                        JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
         view.getControlPanel().setOnReset(() -> {
             timer.stop();
             engine.reset();
+            view.getStatsPanel().resetChart();
+            view.getEnergyPanel().resetChart();
             view.getControlPanel().setSimulationRunning(false);
-            updateViewStats();
-            view.repaint();
+            refreshView();
+        });
+
+        view.getControlPanel().setOnBack(() -> {
+            timer.stop();
+            engine.pause();
+            view.goBack();
         });
     }
 
     private void stepSimulation() {
         applyRuntimeSettings();
         engine.step();
-        updateViewStats();
-        view.repaint();
+        refreshView();
     }
 
     private void applyRuntimeSettings() {
-        // read speed from the UI slider (1-10)
         int speed = view.getRuntimeSettingsPanel().getSpeed();
-
-        // caculate delay
         int delay = Math.max(100, 1100 - (speed * 100));
         timer.setDelay(delay);
+    }
 
-        // adjust the birth&death rate slider
-        double birthMult = view.getRuntimeSettingsPanel().getBirthRate();
-        double deathMult = view.getRuntimeSettingsPanel().getDeathRate();
+    private void refreshView() {
+        updateViewStats();
+        updateGridView();
+    }
 
-        modelConfig.setHerbivoreBirthRate(baseHerbBirth * birthMult);
-        modelConfig.setHerbivoreDeathRate(baseHerbDeath * deathMult);
-
-        modelConfig.setCarnivoreBirthRate(baseCarnBirth * birthMult);
-        modelConfig.setCarnivoreDeathRate(baseCarnDeath * deathMult);
-
+    private void updateGridView() {
+        view.getGridView().renderGrid(engine.getGrid());
     }
 
     private void updateViewStats() {
-        int plants = 0;
-        int herbivores = 0;
-        int carnivores = 0;
+        int plants = engine.getCurrentCount("plant");
+        int herbivores = engine.getCurrentCount("herbivore");
+        int carnivores = engine.getCurrentCount("carnivore");
 
-        List<Organism> organisms = engine.getGrid().getOrganisms();
-        for(Organism o : organisms){
-            if(!o.isAlive())continue;
-            if(o instanceof Plant)plants++;
-            else if(o instanceof Herbivore)herbivores++;
-            else if(o instanceof Carnivore)carnivores++;
-        }
         view.getStatsPanel().onStatsUpdated(plants, herbivores, carnivores, engine.getTick());
+
+        double plantEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_PLANT);
+        double herbivoreEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
+        double carnivoreEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
+
+        view.getEnergyPanel().onEnergyUpdated(plantEnergy, herbivoreEnergy, carnivoreEnergy, engine.getTick());
+    }
+    private ScenarioType parseScenario(String type) {
+        if ("Overpopulation".equalsIgnoreCase(type)) return ScenarioType.OVERPOPULATION;
+        if ("Extinction".equalsIgnoreCase(type)) return ScenarioType.EXTINCTION;
+        if ("Custom".equalsIgnoreCase(type)) return ScenarioType.USER_CHOICE;
+        return ScenarioType.BALANCED;
     }
 }

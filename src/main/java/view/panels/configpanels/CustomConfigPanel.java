@@ -11,9 +11,19 @@ public class CustomConfigPanel extends JPanel {
 
     private JTextField carnivoreField;
 
+    private JTextField plantCapacityRatioField;
+
+    private JTextField herbivoreBirthRateField;
+
+    private JTextField carnivoreBirthRateField;
+
+    private JTextField energyEfficiencyField;
+
+    private JTextField carnivoreDeathRateField;
+
     public CustomConfigPanel() {
 
-        setLayout(new GridLayout(3, 2, 15, 15));
+        setLayout(new GridLayout(8, 2, 15, 15));
 
         setOpaque(false);
 
@@ -23,12 +33,31 @@ public class CustomConfigPanel extends JPanel {
 
         carnivoreField = new JTextField("10");
 
+        plantCapacityRatioField = new JTextField("0.1");
+
+        herbivoreBirthRateField = new JTextField("0.7");
+
+        carnivoreBirthRateField = new JTextField("0.2");
+
+        carnivoreDeathRateField = new JTextField("0.025");
+
+        energyEfficiencyField = new JTextField("0.1");
+
         styleTextField(plantField);
 
         styleTextField(herbivoreField);
 
         styleTextField(carnivoreField);
 
+        styleTextField(plantCapacityRatioField);
+
+        styleTextField(herbivoreBirthRateField);
+
+        styleTextField(carnivoreBirthRateField);
+
+        styleTextField(carnivoreDeathRateField);
+
+        styleTextField(energyEfficiencyField);
         add(createLabel("Plant Population"));
 
         add(plantField);
@@ -40,6 +69,26 @@ public class CustomConfigPanel extends JPanel {
         add(createLabel("Carnivore Population"));
 
         add(carnivoreField);
+
+        add(createLabel("Plant Capacity Ratio"));
+
+        add(plantCapacityRatioField);
+
+        add(createLabel("Herbivore Birth Rate"));
+
+        add(herbivoreBirthRateField);
+
+        add(createLabel("Carnivore Birth Rate"));
+
+        add(carnivoreBirthRateField);
+
+        add(createLabel("Carnivore Death Rate"));
+
+        add(carnivoreDeathRateField);
+
+        add(createLabel("Energy Efficiency"));
+
+        add(energyEfficiencyField);
     }
 
     private JLabel createLabel(String text) {
@@ -98,6 +147,35 @@ public class CustomConfigPanel extends JPanel {
 
         return Integer.parseInt(
                 carnivoreField.getText()
+        );
+    }
+
+    public double getPlantCapacityRatio() {
+        return Double.parseDouble(
+                plantCapacityRatioField.getText()
+        );
+    }
+
+    public double getHerbivoreBirthRate() {
+        return Double.parseDouble(
+                herbivoreBirthRateField.getText()
+        );
+    }
+
+    public double getCarnivoreBirthRate() {
+        return Double.parseDouble(
+                carnivoreBirthRateField.getText()
+        );
+    }
+
+    public double getCarnivoreDeathRate() {
+        return Double.parseDouble(
+                carnivoreDeathRateField.getText()
+        );
+    }
+    public double getEnergyEfficiency() {
+        return Double.parseDouble(
+                energyEfficiencyField.getText()
         );
     }
 }

@@ -7,22 +7,13 @@ public class BackstoryPanel extends ScrollableContentPanel {
 
     @Override
     protected void buildContent(JPanel container) {
-        InfoCardPanel ecosystemCard = new InfoCardPanel("THE ECOSYSTEM", new Color(76, 175, 80));
-        ecosystemCard.addItem(new InfoItemPanel("Fragile Balance", "Species survival depends on maintaining equilibrium within the food chain.", new Color(76, 175, 80)));
-        ecosystemCard.addItem(new InfoItemPanel("Resource Competition", "Organisms compete for food, space, and energy.", new Color(76, 175, 80)));
+        InfoCardPanel storyCard = new InfoCardPanel("A SMALL LIVING GRID", new Color(76, 175, 80));
+        storyCard.addItem(new InfoItemPanel("The First Morning", "A quiet field wakes up with patches of plants scattered across the land, storing energy and slowly growing stronger.", new Color(76, 175, 80)));
+        storyCard.addItem(new InfoItemPanel("The Hungry Wanderers", "Herbivores begin searching for nearby plants. When food is close, they move toward it; when it is not, they wander and spend energy.", new Color(255, 193, 7)));
+        storyCard.addItem(new InfoItemPanel("The Hunters Arrive", "Carnivores follow the movement of herbivores, keeping their population in check while fighting against their own energy loss.", new Color(244, 67, 54)));
+        storyCard.addItem(new InfoItemPanel("The Balance", "Every tick changes the world a little: some organisms eat, some reproduce, some die, and new plants may appear to keep the chain alive.", new Color(33, 150, 243)));
+        storyCard.addItem(new InfoItemPanel("The Experiment", "By changing the configuration, the user can create a stable ecosystem, an overcrowded field, or a collapse where one species disappears.", new Color(156, 39, 176)));
 
-        InfoCardPanel producerCard = new InfoCardPanel("THE PRODUCERS", new Color(139, 195, 74));
-        producerCard.addItem(new InfoItemPanel("Energy Foundation", "Plants convert sunlight into usable biological energy.", new Color(139, 195, 74)));
-        producerCard.addItem(new InfoItemPanel("Population Growth", "Producer regeneration supports ecosystem stability.", new Color(139, 195, 74)));
-
-        InfoCardPanel predatorCard = new InfoCardPanel("THE CONSUMERS", new Color(244, 67, 54));
-        predatorCard.addItem(new InfoItemPanel("Herbivores", "Primary consumers search continuously for plant resources.", new Color(255, 193, 7)));
-        predatorCard.addItem(new InfoItemPanel("Carnivores", "Predators regulate herbivore populations through hunting.", new Color(244, 67, 54)));
-
-        container.add(ecosystemCard);
-        container.add(Box.createVerticalStrut(20));
-        container.add(producerCard);
-        container.add(Box.createVerticalStrut(20));
-        container.add(predatorCard);
+        container.add(storyCard);
     }
 }

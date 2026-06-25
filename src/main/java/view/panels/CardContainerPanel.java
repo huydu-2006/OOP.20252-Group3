@@ -4,10 +4,6 @@ import javax.swing.*;
 import javax.swing.border.Border;
 import java.awt.*;
 
-/**
- * Abstract base for both InfoCardPanel and SectionPanel.
- * Factory methods are overridden by subclasses — classic polymorphism.
- */
 public abstract class CardContainerPanel extends JPanel {
 
     protected JPanel contentPanel;

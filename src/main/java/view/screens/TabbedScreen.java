@@ -1,15 +1,12 @@
 package main.java.view.screens;
 
-import main.java.view.MainApp;
+import main.java.MainApp;
 
 import javax.swing.*;
 import java.awt.*;
 import java.util.List;
 
-/**
- * Abstract base for screens that display a JTabbedPane + Back button.
- * Subclasses only need to override getTabEntries() — polymorphism does the rest.
- */
+
 public abstract class TabbedScreen extends BaseScreen {
 
     protected JTabbedPane tabs;
@@ -44,11 +41,9 @@ public abstract class TabbedScreen extends BaseScreen {
         backBtn.addActionListener(e -> navigateBack());
     }
 
-    /** Subclasses declare their tab titles and panels here. */
     protected abstract List<TabEntry> getTabEntries();
 
-    // Simple value holder 
-    protected static class TabEntry { // usage: new TabEntry("Tab Title", new SomePanel()) which is more readable than a 2-arg constructor with no field names
+    protected static class TabEntry { 
         private final String title;
         private final JPanel panel;
 

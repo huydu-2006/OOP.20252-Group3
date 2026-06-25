@@ -1,81 +1,42 @@
 package main.java.model.organism;
 
+import main.java.model.config.BaseAnimalParams;
+import main.java.model.config.HerbivoreParams;
+import main.java.model.engine.SimulationRandom;
 import main.java.model.grid.IGridRead;
+
+import java.util.List;
 
 public class Herbivore extends Animal {
 
-    private double birthRate;
-    private double deathRate;
+    private final HerbivoreParams herbivoreParams;
 
-    public Herbivore(int x, int y, double energy, IOrganismConfig config) {
-        super(x, y, energy, config);
-        this.viewRange = config.getHerbivoreViewRange();
-        this.birthRate = config.getHerbivoreBirthRate();
-        this.deathRate = config.getHerbivoreDeathRate();
-        this.maxEnergy = config.getHerbivoreMaxEnergy();
+    public Herbivore(int x, int y, double energy,
+                     IGridRead grid, HerbivoreParams herbivoreParams,
+                     BaseAnimalParams animalParams) {
+        super(x, y, energy, animalParams, grid, OrganismType.HERBIVORE);
+        this.herbivoreParams = herbivoreParams;
+        this.viewRange = herbivoreParams.viewRange();
+        this.maxEnergy = herbivoreParams.maxEnergy();
+        this.reproductionEnergyThreshold = herbivoreParams.reproductionEnergyThreshold();
+        this.birthRate = herbivoreParams.birthRate();
     }
 
     @Override
-    public void update()
-    {
-        if(!isAlive()) return;
-        this.age++;
-        this.energy -= this.energyDecayRate * this.maxEnergy;
+    protected List<OrganismType> getDiet() {
+        return List.of(OrganismType.PLANT);
+    }
 
-        Organism targetFood = findNearestTarget(this.grid);
 
-        if (targetFood != null)
-        {
-            if(this.x == targetFood.getX() && this.y == targetFood.getY())
-            {
-                eat(this.grid, targetFood);
-            } else {
-                move(this.grid, targetFood);
-            }
-        } else {
-            move(this.grid);
+    @Override
+    public void eat(Organism target) {
+        if (target.getOrganismType() == OrganismType.PLANT) {
+            super.eat(target);
         }
     }
 
     @Override
-    protected Organism findNearestTarget(IGridRead grid)
-    {
-        if(grid == null) return null;
-        Organism nearestPlant = null;
-        double minDistance = Double.MAX_VALUE;
-
-        for(Organism org : grid.getOrganisms())
-        {
-            if (org instanceof Plant && org.isAlive())
-            {
-                double distance = Math.sqrt(Math.pow(this.x - org.getX(), 2) + Math.pow(this.y - org.getY(), 2));
-                if (distance <= this.viewRange && distance < minDistance)
-                {
-                    minDistance = distance;
-                    nearestPlant = (Plant) org;
-                }
-            }
-        }
-        return nearestPlant;
-    }
-
-    @Override
-    public void eat(IGridRead grid, Organism target) {
-        if(target instanceof Plant)
-        {
-            super.eat(grid, target);
-        }
-    }
-
-    @Override
-    public Herbivore reproduce()
-    {
-        if (this.energy > this.reproductionEnergyThreshold * this.maxEnergy
-                && Math.random() < this.birthRate)
-        {
-            this.energy -= this.maxEnergy * 0.3;
-            return new Herbivore(this.x + 1, this.y, config.getHerbivoreInitialEnergy(), this.config);
-        }
-        return null;
+    protected Animal createOffspring(int x, int y) {
+        return new Herbivore(x, y, herbivoreParams.initialEnergy(), this.grid, this.herbivoreParams, this.animalParams);
     }
 }

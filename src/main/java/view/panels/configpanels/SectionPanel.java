@@ -10,7 +10,7 @@ public class SectionPanel extends CardContainerPanel {
 
     public SectionPanel(String titleText, Color accentColor) {
         super(titleText, accentColor);
-        setMaximumSize(new Dimension(Integer.MAX_VALUE, 220));
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
     }
 
     @Override
@@ -44,6 +44,8 @@ public class SectionPanel extends CardContainerPanel {
         if (component instanceof JComponent) {
             ((JComponent) component).setAlignmentX(Component.LEFT_ALIGNMENT);
         }
+
         addToContent(component, 12);
+        setMaximumSize(new Dimension(Integer.MAX_VALUE, getPreferredSize().height));
     }
 }

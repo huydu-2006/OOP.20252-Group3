@@ -8,28 +8,31 @@ public class ControlPanel extends JPanel {
     private JButton startBtn;
     private JButton pauseBtn;
     private JButton stepBtn;
+    private JButton undoBtn;
+    private JButton redoBtn;
     private JButton resetBtn;
     private JButton backBtn;
 
-    // Callback functions
     private Runnable onStart;
     private Runnable onPause;
     private Runnable onStep;
+    private Runnable onUndo;
+    private Runnable onRedo;
     private Runnable onReset;
     private Runnable onBack;
 
     public ControlPanel() {
-
         initComponents();
         initLayout();
         initActions();
     }
 
     private void initComponents() {
-
         startBtn = new JButton("Start");
         pauseBtn = new JButton("Pause");
         stepBtn = new JButton("Step");
+        undoBtn = new JButton("Undo");
+        redoBtn = new JButton("Redo");
         resetBtn = new JButton("Reset");
         backBtn = new JButton("Back");
 
@@ -38,25 +41,26 @@ public class ControlPanel extends JPanel {
         startBtn.setFont(buttonFont);
         pauseBtn.setFont(buttonFont);
         stepBtn.setFont(buttonFont);
+        undoBtn.setFont(buttonFont);
+        redoBtn.setFont(buttonFont);
         resetBtn.setFont(buttonFont);
         backBtn.setFont(buttonFont);
     }
 
     private void initLayout() {
-
         setBorder(BorderFactory.createTitledBorder("Controls"));
-
-        setLayout(new GridLayout(5, 1, 10, 10));
+        setLayout(new GridLayout(7, 1, 10, 10));
 
         add(startBtn);
         add(pauseBtn);
         add(stepBtn);
+        add(undoBtn);
+        add(redoBtn);
         add(resetBtn);
         add(backBtn);
     }
 
     private void initActions() {
-
         startBtn.addActionListener(e -> {
             if (onStart != null) {
                 onStart.run();
@@ -75,6 +79,18 @@ public class ControlPanel extends JPanel {
             }
         });
 
+        undoBtn.addActionListener(e -> {
+            if (onUndo != null) {
+                onUndo.run();
+            }
+        });
+
+        redoBtn.addActionListener(e -> {
+            if (onRedo != null) {
+                onRedo.run();
+            }
+        });
+
         resetBtn.addActionListener(e -> {
             if (onReset != null) {
                 onReset.run();
@@ -88,10 +104,6 @@ public class ControlPanel extends JPanel {
         });
     }
 
-    // =========================
-    // Setter methods for events
-    // =========================
-
     public void setOnStart(Runnable onStart) {
         this.onStart = onStart;
     }
@@ -104,6 +116,14 @@ public class ControlPanel extends JPanel {
         this.onStep = onStep;
     }
 
+    public void setOnUndo(Runnable onUndo) {
+        this.onUndo = onUndo;
+    }
+
+    public void setOnRedo(Runnable onRedo) {
+        this.onRedo = onRedo;
+    }
+
     public void setOnReset(Runnable onReset) {
         this.onReset = onReset;
     }
@@ -112,16 +132,21 @@ public class ControlPanel extends JPanel {
         this.onBack = onBack;
     }
 
-    // =========================
-    // Optional utility methods
-    // =========================
-
     public void setSimulationRunning(boolean running) {
-
         startBtn.setEnabled(!running);
-
         pauseBtn.setEnabled(running);
-
         stepBtn.setEnabled(!running);
+        undoBtn.setEnabled(!running);
+        redoBtn.setEnabled(!running);
+    }
+
+    public void setInitialState() {
+        startBtn.setEnabled(true);
+        pauseBtn.setEnabled(false);
+        stepBtn.setEnabled(false);
+        undoBtn.setEnabled(false);
+        redoBtn.setEnabled(false);
+        resetBtn.setEnabled(true);
+        backBtn.setEnabled(true);
     }
 }

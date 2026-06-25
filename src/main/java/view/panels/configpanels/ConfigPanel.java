@@ -67,6 +67,11 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
                 int plants     = customConfigPanel.getPlantCount();
                 int herbivores = customConfigPanel.getHerbivoreCount();
                 int carnivores = customConfigPanel.getCarnivoreCount();
+                double plantCapacityRatio = customConfigPanel.getPlantCapacityRatio();
+                double herbivoreBirthRate = customConfigPanel.getHerbivoreBirthRate();
+                double carnivoreBirthRate = customConfigPanel.getCarnivoreBirthRate();
+                double carnivoreDeathRate = customConfigPanel.getCarnivoreDeathRate();
+                double energyEfficiency = customConfigPanel.getEnergyEfficiency();
 
                 if (plants < 0 || herbivores < 0 || carnivores < 0) {
                     JOptionPane.showMessageDialog(this, "Population values cannot be negative.");
@@ -77,6 +82,38 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
                     JOptionPane.showMessageDialog(this, "Too many organisms for grid size.");
                     return false;
                 }
+
+                if (plantCapacityRatio <= 0 || plantCapacityRatio > 0.5) {
+                    JOptionPane.showMessageDialog(this, "Plants capacity ratio must be between (0, 0.5).");
+                    return false;
+                }
+
+                if (plants > gridSize * gridSize * plantCapacityRatio) {
+                    JOptionPane.showMessageDialog(this, "Too many plants for grid size with this plant capacity ratio.");
+                    return false;
+                }
+
+                if (herbivoreBirthRate <= 0 || herbivoreBirthRate >= 1) {
+                    JOptionPane.showMessageDialog(this, "Herbivore birth rate must be between (0,1).");
+                    return false;
+                }
+
+                if (carnivoreBirthRate <= 0 ||  carnivoreBirthRate >= 1) {
+                    JOptionPane.showMessageDialog(this, "Carnivore birth rate must be between (0,1).");
+                    return false;
+                }
+
+                if (carnivoreDeathRate <= 0 ||  carnivoreDeathRate >= 1) {
+                    JOptionPane.showMessageDialog(this, "Carnivore death rate must be between (0,1).");
+                    return false;
+                }
+
+                if (energyEfficiency <= 0 || energyEfficiency >= 1) {
+                    JOptionPane.showMessageDialog(this, "Energy efficiency must be between (0,1).");
+                    return false;
+                }
+
+                return true;
             }
 
             return true;
@@ -95,6 +132,11 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
             config.setPlantCount(customConfigPanel.getPlantCount());
             config.setHerbivoreCount(customConfigPanel.getHerbivoreCount());
             config.setCarnivoreCount(customConfigPanel.getCarnivoreCount());
+            config.setPlantCapacityRatio(customConfigPanel.getPlantCapacityRatio());
+            config.setHerbivoreBirthRate(customConfigPanel.getHerbivoreBirthRate());
+            config.setCarnivoreBirthRate(customConfigPanel.getCarnivoreBirthRate());
+            config.setCarnivoreDeathRate(customConfigPanel.getCarnivoreDeathRate());
+            config.setEnergyEfficiency(customConfigPanel.getEnergyEfficiency());
             config.setScenarioType("Custom");
         } else {
             config.setScenarioType(scenarioPanel.getScenarioType());
