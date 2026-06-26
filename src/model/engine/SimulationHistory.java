@@ -10,17 +10,17 @@ import model.tracker.PopulationTracker;
 import model.tracker.PopulationTrackerState;
 
 public class SimulationHistory {
-    private Grid grid;
     private final Caretaker caretaker;
 
-    public SimulationHistory(Grid grid, int maxHistorySize) {
-        this.grid = grid;
+    public SimulationHistory(int maxHistorySize) {
         this.caretaker = new Caretaker(maxHistorySize);
     }
 
     public void capture(int tick, int ticksSinceLastPlantSpawn,
-                        PopulationTracker populationTracker, EnergyTracker energyTracker) {
-        caretaker.push(createMemento(tick, ticksSinceLastPlantSpawn,
+                        List<Organism> organisms,
+                        PopulationTracker populationTracker,
+                        EnergyTracker energyTracker) {
+        caretaker.push(createMemento(tick, ticksSinceLastPlantSpawn, organisms,
                 populationTracker, energyTracker));
     }
 
@@ -61,10 +61,11 @@ public class SimulationHistory {
     }
 
     private EcosystemSnapshot createMemento(int tick, int ticksSinceLastPlantSpawn,
+                                            List<Organism> organisms,
                                             PopulationTracker populationTracker,
                                             EnergyTracker energyTracker) {
         List<EntityState> entityList = new ArrayList<>();
-        for (Organism org : grid.getOrganisms()) {
+        for (Organism org : organisms) {
             entityList.add(org.exportState());
         }
 
@@ -82,7 +83,7 @@ public class SimulationHistory {
         private final PopulationTrackerState populationState;
         private final EnergyTrackerState energyState;
 
-        EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn,
+        private EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn,
                           List<EntityState> entities,
                           PopulationTrackerState populationState,
                           EnergyTrackerState energyState) {

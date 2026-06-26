@@ -4,11 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Caretaker {
-    private final List<SimulationHistory.EcosystemSnapshot> history = new ArrayList<>();
+    private final List<SimulationHistory.EcosystemSnapshot> history;
     private int pointer = -1;
     private final int maxHistory;
 
     public Caretaker(int historySize) {
+        this.history = new ArrayList<>();
         maxHistory = historySize;
     }
 

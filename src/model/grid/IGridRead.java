@@ -18,6 +18,4 @@ public interface IGridRead {
     boolean isEmpty(int x, int y);
 
     boolean isValidPosition(int x, int y);
-
-    Organism getOrganismAt(int x, int y);
 }

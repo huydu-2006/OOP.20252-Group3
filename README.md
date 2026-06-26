@@ -7,7 +7,9 @@ The application is a Java Swing simulation of a small ecosystem on a 2D grid. Pl
 ## Demo Video
 
 Demo video link: **[Demo](https://drive.google.com/file/d/14zmDEEGH4PL98TQXqaSGftrwL8d8KXRN/view?usp=drive_link)**
+
 ## Team Members and Assignment
+
 | Member                | Student ID | Main assignment                                                                                                                               | Contribution |
 | --------------------- | ---------- |-----------------------------------------------------------------------------------------------------------------------------------------------| ------------ |
 | Do Huy Du             | 202417108  | Project structure, model engine, grid model, configuration, undo/redo snapshots, integration fixes, general and package design diagrams       | 20%          |
@@ -37,48 +39,33 @@ Users can choose a predefined scenario or create a custom initial population, th
 - Energy tracking for trophic levels and ecosystem health calculations.
 - JFreeChart-based statistics dialogs.
 - Manual test classes for grid, engine, tracker, and organism behavior.
-## Architecture
-
-The code is organized around an MVC-like structure:
-
-- `main.java.MainApp`: application entry point and top-level `JFrame`.
-- `main.java.controller`: connects the Swing view with the simulation engine.
-- `main.java.model.engine`: simulation loop, scenarios, configuration, factories, and history snapshots.
-- `main.java.model.grid`: 2D grid and cell model.
-- `main.java.model.organism`: organism hierarchy and behavior interfaces.
-- `main.java.model.tracker`: population and energy tracking.
-- `main.java.view`: Swing screens, panels, reusable components, and grid rendering.
 
 ## Project Structure
 
-```text  
+```text
 .
 ├── README.md
-├── lib/
-│   ├── jcommon-1.0.24.jar
-│   └── jfreechart-1.5.6.jar
 ├── design/
-│   ├── GeneralClassDiagram/ 
-│   ├── UseCaseDiagram/
-│   └── main/java/
-│       ├── controller/
-│       ├── model/
-│       │   ├── engine
-│       │   ├── grid
-│       │   └── organism
-│       └── view/
+├── lib/
 ├── presentation/
 ├── report/
 └── src/
-    ├── main/
-    │   └── java/
-    │       ├── MainApp.java
-    │       ├── controller/
-    │       ├── model/
-    │       └── view/
-    └── test/main/java/
-        └── model/
-```  
+    ├── app/
+    ├── controller/
+    ├── model/
+    │   ├── config/
+    │   ├── engine/
+    │   ├── grid/
+    │   ├── organism/
+    │   └── tracker/
+    └── view/
+        ├── components/
+        ├── config/
+        ├── interfaces/
+        ├── panels/
+        ├── screens/
+        └── simulation/
+```
 
 ## External Libraries
 
@@ -93,6 +80,7 @@ These libraries are used only for rendering population and energy charts in the 
 - Java Development Kit (JDK) 21 or later is recommended.
 - IntelliJ IDEA is recommended since it's easy to use.
 - Full screen mode when running app.
+
 ## How to Run
 
 ### Option 1: IntelliJ IDEA
@@ -113,6 +101,7 @@ These libraries are used only for rendering population and energy charts in the 
         - `lib/jcommon-1.0.24.jar`
 4. Open `src/main/java/MainApp.java`.
 5. Click **Run** above the `main` method, or press `F5` to launch the application.
+
 ### First-time usage
 
 1. From the **Main Menu**, click **Start** to open the configuration screen.
@@ -124,13 +113,3 @@ These libraries are used only for rendering population and energy charts in the 
     - **Reset** to restart with the same configuration.
     - **Runtime Settings** to adjust speed and birth-rate multiplier on the fly.
 5. Open the population and energy chart dialogs from the stats panel to view trends.
-## Design Documents
-
-Astah UML files and exported PNG images are stored in `design/`:
-
-- Use case diagram: `design/UseCaseDiagram/`
-- General class diagram: `design/GeneralClassDiagram/`
-- Engine package class diagrams: `design/main/java/model/engine/`
-- Grid package class diagrams: `design/main/java/model/grid/`
-- Tracker package class diagrams: `design/main/java/model/tracker/`
-- View package class diagrams: `design/main/java/view/`

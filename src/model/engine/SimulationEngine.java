@@ -10,15 +10,15 @@ import model.tracker.*;
 
 public class SimulationEngine {
 
-    private Grid grid;
+    private final Grid grid;
     private int tick;
     private boolean running;
     private SimulationConfig config;
-    private EnergyTracker energyTracker;
-    private PopulationTracker populationTracker;
+    private final EnergyTracker energyTracker;
+    private final PopulationTracker populationTracker;
     private int ticksSinceLastPlantSpawn;
-    private SimulationHistory history;
-    private OrganismFactory organismFactory;
+    private final SimulationHistory history;
+    private final OrganismFactory organismFactory;
 
     public SimulationEngine(SimulationConfig config) throws IllegalArgumentException {
         if (config == null) throw new IllegalArgumentException("Config cannot be null.");
@@ -34,8 +34,8 @@ public class SimulationEngine {
         spawnInitialOrganisms();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
-        this.history = new SimulationHistory(grid, config.getMaxHistorySize());
-        history.capture(tick, ticksSinceLastPlantSpawn, populationTracker, energyTracker);
+        this.history = new SimulationHistory(config.getMaxHistorySize());
+        history.capture(tick, ticksSinceLastPlantSpawn, grid.getOrganisms(), populationTracker, energyTracker);
     }
 
     public boolean step() {
@@ -92,7 +92,7 @@ public class SimulationEngine {
         spawnPlants();
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
-        history.capture(tick, ticksSinceLastPlantSpawn, populationTracker, energyTracker);
+        history.capture(tick, ticksSinceLastPlantSpawn, grid.getOrganisms(), populationTracker, energyTracker);
         return true;
     }
 
@@ -127,7 +127,7 @@ public class SimulationEngine {
         populationTracker.update(grid.getOrganisms());
         energyTracker.update(grid.getOrganisms());
         history.clear();
-        history.capture(tick, ticksSinceLastPlantSpawn, populationTracker, energyTracker);
+        history.capture(tick, ticksSinceLastPlantSpawn, grid.getOrganisms(), populationTracker, energyTracker);
     }
 
     public int getTick() {

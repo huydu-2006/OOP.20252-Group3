@@ -84,10 +84,6 @@ public class SimulationConfig {
         return maxHistorySize;
     }
 
-    public int getInitialCarnivores() {
-        return initialCarnivores;
-    }
-
     public int getPlantSpawnInterval() {
         return plantSpawnInterval;
     }

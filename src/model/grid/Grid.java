@@ -72,7 +72,6 @@ public class Grid implements IGridRead {
         return isValidPosition(x, y) && grid[x][y] == null;
     }
 
-    @Override
     public Organism getOrganismAt(int x, int y) {
         if (!isValidPosition(x, y)) return null;
         return grid[x][y];
