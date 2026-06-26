@@ -4,7 +4,10 @@ import java.util.*;
 
 import main.java.model.grid.Grid;
 import main.java.model.organism.*;
-import main.java.model.tracker.*;
+import main.java.model.tracker.EnergyTracker;
+import main.java.model.tracker.EnergyTrackerState;
+import main.java.model.tracker.PopulationTracker;
+import main.java.model.tracker.PopulationTrackerState;
 
 public class SimulationHistory {
     private Grid grid;
@@ -53,12 +56,8 @@ public class SimulationHistory {
             grid.placeOrganism(e.x(), e.y(), org);
         }
 
-        populationTracker.restoreState(
-                memento.plantHistory, memento.herbivoreHistory,
-                memento.carnivoreHistory);
-        energyTracker.restoreState(
-                memento.energyFlowLog, memento.totalPlantEnergy,
-                memento.totalHerbivoreEnergy, memento.totalCarnivoreEnergy);
+        populationTracker.applyState(memento.populationState);
+        energyTracker.applyState(memento.energyState);
     }
 
     private EcosystemSnapshot createMemento(int tick, int ticksSinceLastPlantSpawn,
@@ -69,46 +68,29 @@ public class SimulationHistory {
             entityList.add(org.exportState());
         }
 
-        List<Integer> plantHist = populationTracker.getPlantHistory();
-        List<Integer> herbHist = populationTracker.getHerbivoreHistory();
-        List<Integer> carnHist = populationTracker.getCarnivoreHistory();
-
-        List<Double> energyLog = energyTracker.getEnergyFlowLog();
-        double plantE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_PLANT);
-        double herbE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
-        double carnE = energyTracker.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
+        PopulationTrackerState populationState = populationTracker.exportState();
+        EnergyTrackerState energyState = energyTracker.exportState();
 
         return new EcosystemSnapshot(tick, ticksSinceLastPlantSpawn,
-                entityList, plantHist, herbHist, carnHist, energyLog,
-                plantE, herbE, carnE);
+                entityList, populationState, energyState);
     }
 
     public static class EcosystemSnapshot {
         private final int tick;
         private final int ticksSinceLastPlantSpawn;
         private final List<EntityState> entities;
-        private final List<Integer> plantHistory;
-        private final List<Integer> herbivoreHistory;
-        private final List<Integer> carnivoreHistory;
-        private final List<Double> energyFlowLog;
-        private final double totalPlantEnergy;
-        private final double totalHerbivoreEnergy;
-        private final double totalCarnivoreEnergy;
+        private final PopulationTrackerState populationState;
+        private final EnergyTrackerState energyState;
 
         EcosystemSnapshot(int tick, int ticksSinceLastPlantSpawn,
-                          List<EntityState> entities, List<Integer> plantHistory, List<Integer> herbivoreHistory,
-                          List<Integer> carnivoreHistory, List<Double> energyFlowLog,
-                          double totalPlantEnergy, double totalHerbivoreEnergy, double totalCarnivoreEnergy) {
+                          List<EntityState> entities,
+                          PopulationTrackerState populationState,
+                          EnergyTrackerState energyState) {
             this.tick = tick;
             this.ticksSinceLastPlantSpawn = ticksSinceLastPlantSpawn;
             this.entities = List.copyOf(entities);
-            this.plantHistory = List.copyOf(plantHistory);
-            this.herbivoreHistory = List.copyOf(herbivoreHistory);
-            this.carnivoreHistory = List.copyOf(carnivoreHistory);
-            this.energyFlowLog = List.copyOf(energyFlowLog);
-            this.totalPlantEnergy = totalPlantEnergy;
-            this.totalHerbivoreEnergy = totalHerbivoreEnergy;
-            this.totalCarnivoreEnergy = totalCarnivoreEnergy;
+            this.populationState = populationState;
+            this.energyState = energyState;
         }
 
         public int tick() {
