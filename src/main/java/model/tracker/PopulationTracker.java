@@ -43,6 +43,20 @@ public class PopulationTracker {
         }
     }
 
+    public PopulationTrackerState exportState() {
+        return new PopulationTrackerState(histories);
+    }
+
+    public void applyState(PopulationTrackerState state) {
+        for (Map.Entry<String, List<Integer>> entry : state.histories().entrySet()) {
+            List<Integer> target = histories.get(entry.getKey());
+            if (target != null) {
+                target.clear();
+                target.addAll(entry.getValue());
+            }
+        }
+    }
+
     public List<Integer> getPlantHistory()     { return getHistory("plant"); }
     public List<Integer> getHerbivoreHistory() { return getHistory("herbivore"); }
     public List<Integer> getCarnivoreHistory() { return getHistory("carnivore"); }
@@ -57,13 +71,6 @@ public class PopulationTracker {
         List<Integer> history = histories.get(type == null ? "" : type.toLowerCase());
         if (history == null || history.isEmpty()) return 0;
         return history.get(history.size() - 1);
-    }
-
-    public void restoreState(Map<String, List<Integer>> snapshot) {
-        for (Map.Entry<String, List<Integer>> entry : snapshot.entrySet()) {
-            List<Integer> target = histories.get(entry.getKey());
-            if (target != null) { target.clear(); target.addAll(entry.getValue()); }
-        }
     }
 
     public void reset() {
