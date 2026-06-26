@@ -16,13 +16,12 @@ public class EnergyTracker {
         TRACKED_LEVELS.put(OrganismType.CARNIVORE, 2);
         // TRACKED_LEVELS.put(OrganismType.OMNIVORE, 3);
     }
+
     public static final int LEVEL_PLANT = 0;
     public static final int LEVEL_HERBIVORE = 1;
     public static final int LEVEL_CARNIVORE = 2;
 
-    // Map level index → tổng energy
     private final Map<Integer, Double> totalEnergyByLevel = new LinkedHashMap<>();
-
     private final List<Double> energyFlowLog;
     private double transferEfficiency;
 
@@ -30,8 +29,6 @@ public class EnergyTracker {
         if (transferEfficiency <= 0 || transferEfficiency > 1) throw new IllegalArgumentException("transferEfficiency must be in (0,1)");
         this.transferEfficiency = transferEfficiency;
         this.energyFlowLog = new ArrayList<>();
-
-        // Tự động khởi tạo entry cho mỗi exist level
         for (int level : TRACKED_LEVELS.values()) {
             totalEnergyByLevel.put(level, 0.0);
         }
@@ -41,18 +38,31 @@ public class EnergyTracker {
         Map<Integer, Double> sums = new LinkedHashMap<>();
         for (int level : TRACKED_LEVELS.values()) sums.put(level, 0.0);
 
-        // Tính tổng energy
         for (Organism o : organisms) {
             if (!o.isAlive()) continue;
             Integer level = TRACKED_LEVELS.get(o.getOrganismType());
             if (level != null) sums.merge(level, o.getEnergy(), Double::sum);
         }
 
-        // Update totals và ghi log
         totalEnergyByLevel.putAll(sums);
         double total = sums.values().stream().mapToDouble(Double::doubleValue).sum();
         energyFlowLog.add(total);
     }
+
+    // State export/apply
+    // Đóng gói toàn bộ state thành một immutable snapshot
+    public EnergyTrackerState exportState() {
+        return new EnergyTrackerState(totalEnergyByLevel, energyFlowLog, transferEfficiency);
+    }
+
+    // Khôi phục state từ snapshot — thay thế restoreState() cũ.
+    public void applyState(EnergyTrackerState state) {
+        totalEnergyByLevel.putAll(state.totalEnergyByLevel());
+        energyFlowLog.clear();
+        energyFlowLog.addAll(state.energyFlowLog());
+        this.transferEfficiency = state.transferEfficiency();
+    }
+    // Getters/Setters 
 
     public double getTotalEnergy(int level) {
         return totalEnergyByLevel.getOrDefault(level, 0.0);
@@ -84,12 +94,6 @@ public class EnergyTracker {
         this.transferEfficiency = v;
     }
 
-    public void restoreState(List<Double> energyFlowLog, Map<Integer, Double> levelSnapshot) {
-        this.energyFlowLog.clear();
-        this.energyFlowLog.addAll(energyFlowLog);
-        totalEnergyByLevel.putAll(levelSnapshot);
-    }
-
     public void reset() {
         totalEnergyByLevel.replaceAll((k, v) -> 0.0);
         energyFlowLog.clear();
@@ -98,9 +102,9 @@ public class EnergyTracker {
     @Override
     public String toString() {
         return String.format("EnergyTracker[plant=%.1f, herb=%.1f, carn=%.1f, health=%.2f]",
-            getTotalEnergy(LEVEL_PLANT),
-            getTotalEnergy(LEVEL_HERBIVORE),
-            getTotalEnergy(LEVEL_CARNIVORE),
-            calcEcosystemHealth());
+                getTotalEnergy(LEVEL_PLANT),
+                getTotalEnergy(LEVEL_HERBIVORE),
+                getTotalEnergy(LEVEL_CARNIVORE),
+                calcEcosystemHealth());
     }
 }
