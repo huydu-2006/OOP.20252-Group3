@@ -15,7 +15,6 @@ import view.screens.SimulationScreen;
 public class Controller {
     private SimulationEngine engine;
     private SimulationScreen view;
-    private view.config.SimulationConfig viewConfig;
     private Timer timer;
     private SimulationConfig modelConfig;
 
@@ -25,7 +24,7 @@ public class Controller {
         initTimer();
         bindControls();
         refreshView();
-        view.getControlPanel().setInitialState();
+        view.setInitialControlState();
     }
 
     private void initModel(view.config.SimulationConfig viewConfig) {
@@ -33,71 +32,75 @@ public class Controller {
 
         if (scenarioType == ScenarioType.USER_CHOICE) {
             PlantParams plantParams = PlantParams.withHalfInitialEnergy(
-                PlantParams.DEFAULT_PHOTOSYNTHESIS_RATE,
-                PlantParams.DEFAULT_MAX_ENERGY);
+                    PlantParams.DEFAULT_PHOTOSYNTHESIS_RATE,
+                    PlantParams.DEFAULT_MAX_ENERGY);
 
             HerbivoreParams herbivoreParams = HerbivoreParams.withHalfInitialEnergy(
-                HerbivoreParams.DEFAULT_MAX_ENERGY,
-                HerbivoreParams.DEFAULT_VIEW_RANGE,
-                HerbivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
-                viewConfig.getHerbivoreBirthRate());
+                    HerbivoreParams.DEFAULT_MAX_ENERGY,
+                    HerbivoreParams.DEFAULT_VIEW_RANGE,
+                    HerbivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
+                    viewConfig.getHerbivoreBirthRate());
 
             CarnivoreParams carnivoreParams = CarnivoreParams.withHalfInitialEnergy(
-                CarnivoreParams.DEFAULT_MAX_ENERGY,
-                CarnivoreParams.DEFAULT_VIEW_RANGE,
-                CarnivoreParams.DEFAULT_MAX_AGE,
-                CarnivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
-                viewConfig.getCarnivoreBirthRate(),
-                viewConfig.getCarnivoreDeathRate());
+                    CarnivoreParams.DEFAULT_MAX_ENERGY,
+                    CarnivoreParams.DEFAULT_VIEW_RANGE,
+                    CarnivoreParams.DEFAULT_MAX_AGE,
+                    CarnivoreParams.DEFAULT_REPRODUCTION_THRESHOLD,
+                    viewConfig.getCarnivoreBirthRate(),
+                    viewConfig.getCarnivoreDeathRate());
 
             BaseAnimalParams animalParams = new BaseAnimalParams(
-                BaseAnimalParams.DEFAULT_MOVEMENT_SPEED,
-                BaseAnimalParams.DEFAULT_ENERGY_DECAY_RATE,
-                BaseAnimalParams.DEFAULT_OFFSPRING_FOLLOW_AGE,
-                viewConfig.getEnergyEfficiency());
+                    BaseAnimalParams.DEFAULT_MOVEMENT_SPEED,
+                    BaseAnimalParams.DEFAULT_ENERGY_DECAY_RATE,
+                    BaseAnimalParams.DEFAULT_OFFSPRING_FOLLOW_AGE,
+                    viewConfig.getEnergyEfficiency());
 
             this.modelConfig = new SimulationConfig(
-                viewConfig.getGridSize(),
-                    plantParams, herbivoreParams, carnivoreParams, animalParams,
-                viewConfig.getPlantCount(),
-                viewConfig.getHerbivoreCount(),
-                viewConfig.getCarnivoreCount(),
-                viewConfig.getPlantCapacityRatio(),
+                    viewConfig.getGridSize(),
+                    plantParams,
+                    herbivoreParams,
+                    carnivoreParams,
+                    animalParams,
+                    viewConfig.getPlantCount(),
+                    viewConfig.getHerbivoreCount(),
+                    viewConfig.getCarnivoreCount(),
+                    viewConfig.getPlantCapacityRatio(),
                     5);
         } else {
             this.modelConfig = new SimulationConfig(scenarioType, viewConfig.getGridSize());
         }
+
         this.engine = new SimulationEngine(this.modelConfig);
     }
 
     private void initTimer() {
-        timer = new Timer(500, e -> stepSimulation());  
+        timer = new Timer(500, e -> stepSimulation());
     }
 
     private void bindControls() {
-        view.getControlPanel().setOnStart(() -> {
+        view.setOnStart(() -> {
             engine.run();
             timer.start();
-            view.getControlPanel().setSimulationRunning(true);
+            view.setSimulationRunning(true);
         });
 
-        view.getControlPanel().setOnPause(() -> {
+        view.setOnPause(() -> {
             engine.pause();
             timer.stop();
-            view.getControlPanel().setSimulationRunning(false);
+            view.setSimulationRunning(false);
         });
 
-        view.getControlPanel().setOnStep(() -> {
+        view.setOnStep(() -> {
             if (!engine.isRunning()) {
                 stepSimulation();
             }
         });
 
-        view.getControlPanel().setOnUndo(() -> {
+        view.setOnUndo(() -> {
             if (engine.undo()) {
                 engine.pause();
                 timer.stop();
-                view.getControlPanel().setSimulationRunning(false);
+                view.setSimulationRunning(false);
                 refreshView();
             } else {
                 JOptionPane.showMessageDialog(
@@ -108,11 +111,11 @@ public class Controller {
             }
         });
 
-        view.getControlPanel().setOnRedo(() -> {
+        view.setOnRedo(() -> {
             if (engine.redo()) {
                 engine.pause();
                 timer.stop();
-                view.getControlPanel().setSimulationRunning(false);
+                view.setSimulationRunning(false);
                 refreshView();
             } else {
                 JOptionPane.showMessageDialog(
@@ -123,16 +126,16 @@ public class Controller {
             }
         });
 
-        view.getControlPanel().setOnReset(() -> {
+        view.setOnReset(() -> {
             timer.stop();
             engine.reset();
-            view.getStatsPanel().resetChart();
-            view.getEnergyPanel().resetChart();
-            view.getControlPanel().setSimulationRunning(false);
+            view.resetStatsChart();
+            view.resetEnergyChart();
+            view.setSimulationRunning(false);
             refreshView();
         });
 
-        view.getControlPanel().setOnBack(() -> {
+        view.setOnBack(() -> {
             timer.stop();
             engine.pause();
             view.goBack();
@@ -146,7 +149,7 @@ public class Controller {
     }
 
     private void applyRuntimeSettings() {
-        int speed = view.getRuntimeSettingsPanel().getSpeed();
+        int speed = view.getRuntimeSpeed();
         int delay = Math.max(100, 1100 - (speed * 100));
         timer.setDelay(delay);
     }
@@ -157,7 +160,7 @@ public class Controller {
     }
 
     private void updateGridView() {
-        view.getGridView().renderGrid(engine.getGrid());
+        view.renderGrid(engine.getGrid());
     }
 
     private void updateViewStats() {
@@ -165,14 +168,15 @@ public class Controller {
         int herbivores = engine.getCurrentCount("herbivore");
         int carnivores = engine.getCurrentCount("carnivore");
 
-        view.getStatsPanel().onStatsUpdated(plants, herbivores, carnivores, engine.getTick());
+        view.updateStats(plants, herbivores, carnivores, engine.getTick());
 
         double plantEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_PLANT);
         double herbivoreEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_HERBIVORE);
         double carnivoreEnergy = engine.getTotalEnergy(EnergyTracker.LEVEL_CARNIVORE);
 
-        view.getEnergyPanel().onEnergyUpdated(plantEnergy, herbivoreEnergy, carnivoreEnergy, engine.getTick());
+        view.updateEnergy(plantEnergy, herbivoreEnergy, carnivoreEnergy, engine.getTick());
     }
+
     private ScenarioType parseScenario(String type) {
         if ("Overpopulation".equalsIgnoreCase(type)) return ScenarioType.OVERPOPULATION;
         if ("Extinction".equalsIgnoreCase(type)) return ScenarioType.EXTINCTION;

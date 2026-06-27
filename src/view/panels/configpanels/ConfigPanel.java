@@ -49,8 +49,8 @@ public class ConfigPanel extends JPanel implements Validatable, Configurable<Sim
         add(Box.createVerticalStrut(20));
         add(settingsSection);
 
-        modeSelectorPanel.getCustomButton()  .addActionListener(e -> cardLayout.show(cardPanel, "CUSTOM"));
-        modeSelectorPanel.getScenarioButton().addActionListener(e -> cardLayout.show(cardPanel, "SCENARIO"));
+        modeSelectorPanel.setOnCustomModeSelected(e -> cardLayout.show(cardPanel, "CUSTOM"));
+        modeSelectorPanel.setOnScenarioModeSelected(e -> cardLayout.show(cardPanel, "SCENARIO"));
     }
 
     @Override
