@@ -1,15 +1,16 @@
 package view.screens;
 
 import app.MainApp;
-
-import java.awt.*;
-import javax.swing.*;
+import model.grid.IGridRead;
 import view.config.SimulationConfig;
 import view.panels.simulationpanels.ControlPanel;
 import view.panels.simulationpanels.EnergyPanel;
 import view.panels.simulationpanels.RuntimeSettingsPanel;
 import view.panels.simulationpanels.StatsPanel;
 import view.simulation.GridView;
+
+import java.awt.*;
+import javax.swing.*;
 
 public class SimulationScreen extends BaseScreen {
 
@@ -48,7 +49,6 @@ public class SimulationScreen extends BaseScreen {
 
         JPanel rightPanel = new JPanel();
         rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
-
         rightPanel.setPreferredSize(null);
         rightPanel.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 8));
 
@@ -91,24 +91,64 @@ public class SimulationScreen extends BaseScreen {
         navigateBack();
     }
 
-    public GridView getGridView() {
-        return gridView;
+    public void renderGrid(IGridRead grid) {
+        gridView.renderGrid(grid);
     }
 
-    public ControlPanel getControlPanel() {
-        return controlPanel;
+    public void updateStats(int plants, int herbivores, int carnivores, int tick) {
+        statsPanel.onStatsUpdated(plants, herbivores, carnivores, tick);
     }
 
-    public StatsPanel getStatsPanel() {
-        return statsPanel;
+    public void updateEnergy(double plantEnergy, double herbivoreEnergy, double carnivoreEnergy, int tick) {
+        energyPanel.onEnergyUpdated(plantEnergy, herbivoreEnergy, carnivoreEnergy, tick);
     }
 
-    public EnergyPanel getEnergyPanel() {
-        return energyPanel;
+    public void resetStatsChart() {
+        statsPanel.resetChart();
     }
 
-    public RuntimeSettingsPanel getRuntimeSettingsPanel() {
-        return runtimeSettingsPanel;
+    public void resetEnergyChart() {
+        energyPanel.resetChart();
+    }
+
+    public int getRuntimeSpeed() {
+        return runtimeSettingsPanel.getSpeed();
+    }
+
+    public void setInitialControlState() {
+        controlPanel.setInitialState();
+    }
+
+    public void setSimulationRunning(boolean running) {
+        controlPanel.setSimulationRunning(running);
+    }
+
+    public void setOnStart(Runnable onStart) {
+        controlPanel.setOnStart(onStart);
+    }
+
+    public void setOnPause(Runnable onPause) {
+        controlPanel.setOnPause(onPause);
+    }
+
+    public void setOnStep(Runnable onStep) {
+        controlPanel.setOnStep(onStep);
+    }
+
+    public void setOnUndo(Runnable onUndo) {
+        controlPanel.setOnUndo(onUndo);
+    }
+
+    public void setOnRedo(Runnable onRedo) {
+        controlPanel.setOnRedo(onRedo);
+    }
+
+    public void setOnReset(Runnable onReset) {
+        controlPanel.setOnReset(onReset);
+    }
+
+    public void setOnBack(Runnable onBack) {
+        controlPanel.setOnBack(onBack);
     }
 
     private static class ScrollableSidePanel extends JPanel implements Scrollable {
