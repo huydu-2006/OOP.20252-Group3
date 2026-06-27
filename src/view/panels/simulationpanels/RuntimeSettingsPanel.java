@@ -361,10 +361,4 @@ public class RuntimeSettingsPanel extends JPanel {
         return speedSlider.getValue();
     }
 
-    public double getBirthRate() {
-
-        // Kept for Controller compatibility.
-        // Birth Rate slider was removed, so this returns a neutral multiplier.
-        return 1.0;
-    }
 }
